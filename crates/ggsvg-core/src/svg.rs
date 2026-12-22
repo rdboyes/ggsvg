@@ -33,6 +33,11 @@ impl Svg {
         Self { buf }
     }
 
+    /// A builder with no `<svg>` wrapper, for measuring or composing parts.
+    pub fn fragment() -> Self {
+        Self { buf: String::new() }
+    }
+
     pub fn raw(&mut self, s: &str) {
         self.buf.push_str(s);
         self.buf.push('\n');

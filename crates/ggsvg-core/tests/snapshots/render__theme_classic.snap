@@ -6,29 +6,6 @@ expression: svg
 <rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
 <text x="55.2" y="31.6" font-size="16.2" font-weight="bold" fill="#000000">Classic theme</text>
 <rect x="55.2" y="42.4" width="450" height="342.8" fill="#ffffff"/>
-<rect x="55.2" y="42.4" width="450" height="342.8" fill="none" stroke="#1f1f1c"/>
-<line x1="55.2" y1="385.2" x2="505.2" y2="385.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="55.2" y1="42.4" x2="55.2" y2="385.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="88.79" y1="385.2" x2="88.79" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="194.54" y1="385.2" x2="194.54" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="300.29" y1="385.2" x2="300.29" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="406.05" y1="385.2" x2="406.05" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="51.2" y1="356.02" x2="55.2" y2="356.02" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="51.2" y1="273.57" x2="55.2" y2="273.57" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="51.2" y1="191.13" x2="55.2" y2="191.13" stroke="#1f1f1c" stroke-width="1"/>
-<line x1="51.2" y1="108.68" x2="55.2" y2="108.68" stroke="#1f1f1c" stroke-width="1"/>
-<g class="axis-x" text-anchor="middle">
-<text x="88.79" y="403.2" font-size="12" fill="#333333">35</text>
-<text x="194.54" y="403.2" font-size="12" fill="#333333">40</text>
-<text x="300.29" y="403.2" font-size="12" fill="#333333">45</text>
-<text x="406.05" y="403.2" font-size="12" fill="#333333">50</text>
-</g>
-<g class="axis-y" text-anchor="end">
-<text x="48.2" y="360.22" font-size="12" fill="#333333">14</text>
-<text x="48.2" y="277.77" font-size="12" fill="#333333">16</text>
-<text x="48.2" y="195.33" font-size="12" fill="#333333">18</text>
-<text x="48.2" y="112.88" font-size="12" fill="#333333">20</text>
-</g>
 <g class="geom-point">
 <circle cx="228.38" cy="112.81" r="3.5" fill="#2f6fb0" fill-opacity="0.85"/>
 <circle cx="158.58" cy="211.74" r="3.5" fill="#2f6fb0" fill-opacity="0.85"/>
@@ -120,6 +97,29 @@ expression: svg
 <circle cx="336.25" cy="318.92" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
 <circle cx="391.24" cy="298.3" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
 <circle cx="317.21" cy="323.04" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
+</g>
+<rect x="55.2" y="42.4" width="450" height="342.8" fill="none" stroke="#1f1f1c"/>
+<line x1="55.2" y1="385.2" x2="505.2" y2="385.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="55.2" y1="42.4" x2="55.2" y2="385.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="88.79" y1="385.2" x2="88.79" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="194.54" y1="385.2" x2="194.54" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="300.29" y1="385.2" x2="300.29" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="406.05" y1="385.2" x2="406.05" y2="389.2" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="51.2" y1="356.02" x2="55.2" y2="356.02" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="51.2" y1="273.57" x2="55.2" y2="273.57" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="51.2" y1="191.13" x2="55.2" y2="191.13" stroke="#1f1f1c" stroke-width="1"/>
+<line x1="51.2" y1="108.68" x2="55.2" y2="108.68" stroke="#1f1f1c" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="88.79" y="403.2" font-size="12" fill="#333333">35</text>
+<text x="194.54" y="403.2" font-size="12" fill="#333333">40</text>
+<text x="300.29" y="403.2" font-size="12" fill="#333333">45</text>
+<text x="406.05" y="403.2" font-size="12" fill="#333333">50</text>
+</g>
+<g class="axis-y" text-anchor="end">
+<text x="48.2" y="360.22" font-size="12" fill="#333333">14</text>
+<text x="48.2" y="277.77" font-size="12" fill="#333333">16</text>
+<text x="48.2" y="195.33" font-size="12" fill="#333333">18</text>
+<text x="48.2" y="112.88" font-size="12" fill="#333333">20</text>
 </g>
 <text x="280.2" y="426" font-size="12.6" fill="#000000" text-anchor="middle">bill_length_mm</text>
 <text x="28" y="213.8" font-size="12.6" fill="#000000" text-anchor="middle" transform="rotate(-90 28 213.8)">bill_depth_mm</text>

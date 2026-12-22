@@ -19,36 +19,6 @@ expression: svg
 <line x1="55.2" y1="129.48" x2="505.2" y2="129.48" stroke="#e6e6e3" stroke-width="1"/>
 <line x1="55.2" y1="65.55" x2="505.2" y2="65.55" stroke="#e6e6e3" stroke-width="1"/>
 </g>
-<line x1="55.2" y1="385.2" x2="505.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="55.2" y1="16" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="99.95" y1="385.2" x2="99.95" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="173.91" y1="385.2" x2="173.91" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="247.88" y1="385.2" x2="247.88" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="321.84" y1="385.2" x2="321.84" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="395.81" y1="385.2" x2="395.81" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="469.77" y1="385.2" x2="469.77" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="385.2" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="321.27" x2="55.2" y2="321.27" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="257.34" x2="55.2" y2="257.34" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="193.41" x2="55.2" y2="193.41" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="129.48" x2="55.2" y2="129.48" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="65.55" x2="55.2" y2="65.55" stroke="#8a8a85" stroke-width="1"/>
-<g class="axis-x" text-anchor="middle">
-<text x="99.95" y="403.2" font-size="12" fill="#5f5f5a">3000</text>
-<text x="173.91" y="403.2" font-size="12" fill="#5f5f5a">3500</text>
-<text x="247.88" y="403.2" font-size="12" fill="#5f5f5a">4000</text>
-<text x="321.84" y="403.2" font-size="12" fill="#5f5f5a">4500</text>
-<text x="395.81" y="403.2" font-size="12" fill="#5f5f5a">5000</text>
-<text x="469.77" y="403.2" font-size="12" fill="#5f5f5a">5500</text>
-</g>
-<g class="axis-y" text-anchor="end">
-<text x="48.2" y="389.4" font-size="12" fill="#5f5f5a">0</text>
-<text x="48.2" y="325.47" font-size="12" fill="#5f5f5a">2</text>
-<text x="48.2" y="261.54" font-size="12" fill="#5f5f5a">4</text>
-<text x="48.2" y="197.61" font-size="12" fill="#5f5f5a">6</text>
-<text x="48.2" y="133.68" font-size="12" fill="#5f5f5a">8</text>
-<text x="48.2" y="69.75" font-size="12" fill="#5f5f5a">10</text>
-</g>
 <g class="geom-histogram">
 <rect x="63.85" y="321.27" width="21.63" height="63.93" fill="#2f6fb0" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.75"/>
 <rect x="85.49" y="289.3" width="21.63" height="95.9" fill="#2f6fb0" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.75"/>
@@ -83,6 +53,36 @@ expression: svg
 <rect x="431.64" y="321.27" width="21.63" height="63.93" fill="#3a9a5b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.75"/>
 <rect x="453.28" y="289.3" width="21.63" height="95.9" fill="#3a9a5b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.75"/>
 <rect x="474.91" y="353.23" width="21.63" height="31.97" fill="#3a9a5b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.75"/>
+</g>
+<line x1="55.2" y1="385.2" x2="505.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="55.2" y1="16" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="99.95" y1="385.2" x2="99.95" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="173.91" y1="385.2" x2="173.91" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="247.88" y1="385.2" x2="247.88" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="321.84" y1="385.2" x2="321.84" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="395.81" y1="385.2" x2="395.81" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="469.77" y1="385.2" x2="469.77" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="385.2" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="321.27" x2="55.2" y2="321.27" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="257.34" x2="55.2" y2="257.34" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="193.41" x2="55.2" y2="193.41" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="129.48" x2="55.2" y2="129.48" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="65.55" x2="55.2" y2="65.55" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="99.95" y="403.2" font-size="12" fill="#5f5f5a">3000</text>
+<text x="173.91" y="403.2" font-size="12" fill="#5f5f5a">3500</text>
+<text x="247.88" y="403.2" font-size="12" fill="#5f5f5a">4000</text>
+<text x="321.84" y="403.2" font-size="12" fill="#5f5f5a">4500</text>
+<text x="395.81" y="403.2" font-size="12" fill="#5f5f5a">5000</text>
+<text x="469.77" y="403.2" font-size="12" fill="#5f5f5a">5500</text>
+</g>
+<g class="axis-y" text-anchor="end">
+<text x="48.2" y="389.4" font-size="12" fill="#5f5f5a">0</text>
+<text x="48.2" y="325.47" font-size="12" fill="#5f5f5a">2</text>
+<text x="48.2" y="261.54" font-size="12" fill="#5f5f5a">4</text>
+<text x="48.2" y="197.61" font-size="12" fill="#5f5f5a">6</text>
+<text x="48.2" y="133.68" font-size="12" fill="#5f5f5a">8</text>
+<text x="48.2" y="69.75" font-size="12" fill="#5f5f5a">10</text>
 </g>
 <text x="280.2" y="426" font-size="12.6" fill="#1f1f1c" text-anchor="middle">body_mass_g</text>
 <text x="28" y="200.6" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28 200.6)">count</text>

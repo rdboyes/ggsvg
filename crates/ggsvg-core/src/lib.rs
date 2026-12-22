@@ -14,7 +14,7 @@ pub mod theme;
 pub use data::{Column, ColumnData, DataFrame};
 pub use render::render;
 pub use spec::{Aes, Channel, Constants, Geom, PlotSpec};
-pub use theme::Theme;
+pub use theme::{LegendPosition, Theme};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

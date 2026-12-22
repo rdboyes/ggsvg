@@ -2,7 +2,7 @@ use crate::scale::{self, LinearScale};
 use crate::svg::{Svg, esc, n};
 use crate::geom::{self, histogram::Hist};
 use crate::mapping;
-use crate::{DataFrame, Geom, PlotSpec, Result, Theme, legend};
+use crate::{DataFrame, Geom, LegendPosition, PlotSpec, Result, Theme, legend};
 
 /// Shared state handed to geoms while drawing.
 pub struct Ctx<'a> {
@@ -47,18 +47,31 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     };
 
     let fs = theme.font_size;
-    let title_h = if spec.title.is_empty() { 0.0 } else { fs * 2.2 };
+    let title_fs = fs * theme.title_scale;
+    let title_h = if spec.title.is_empty() { 0.0 } else { title_fs + fs * 0.85 };
     let y_ticks = scale::ticks(y_dom, TICK_TARGET_Y);
     let y_step = scale::nice_step(y_dom.1 - y_dom.0, TICK_TARGET_Y);
     let y_labels: Vec<String> = y_ticks.iter().map(|&v| scale::format_tick(v, y_step)).collect();
     let widest = y_labels.iter().map(|s| s.chars().count()).max().unwrap_or(1) as f64;
-    let legend_w = legend::width(&resolved, fs);
-    let panel = Panel {
-        left: 16.0 + fs * 1.4 + widest * fs * 0.6 + 8.0,
+    let y_labels_w = widest * fs * 0.6 + 8.0;
+    let legend_w = match theme.legend {
+        LegendPosition::Right => legend::right_width(&resolved, theme),
+        LegendPosition::Top => 0.0,
+    };
+    let (left_labels_w, right_labels_w) = if theme.y_axis_right { (0.0, y_labels_w) } else { (y_labels_w, 0.0) };
+    let mut panel = Panel {
+        left: 16.0 + fs * 1.4 + left_labels_w + if theme.y_axis_right { 8.0 } else { 0.0 },
         top: 16.0 + title_h,
-        right: spec.width - 20.0 - legend_w,
+        right: spec.width - 20.0 - legend_w - right_labels_w,
         bottom: spec.height - (16.0 + fs * 1.4 + fs + 10.0),
     };
+    let legend_top = panel.top;
+    if theme.legend == LegendPosition::Top {
+        let h = legend::top_height(&resolved, theme, spec.geom, panel.left, spec.width - 20.0);
+        if h > 0.0 {
+            panel.top += h + 6.0;
+        }
+    }
 
     let mut ctx = Ctx {
         svg: Svg::new(spec.width, spec.height, &theme.font_family),
@@ -69,14 +82,15 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
 
     ctx.svg.rect(0.0, 0.0, spec.width, spec.height, &format!(r#"fill="{}""#, esc(&theme.background)));
     if !spec.title.is_empty() {
+        let weight = if theme.title_bold { "bold" } else { "normal" };
         ctx.svg.text(
             panel.left,
-            16.0 + fs * 1.3,
+            16.0 + title_fs * 0.963,
             &spec.title,
-            &format!(r#"font-size="{}" font-weight="bold" fill="{}""#, n(fs * 1.35), esc(&theme.text)),
+            &format!(r#"font-size="{}" font-weight="{weight}" fill="{}""#, n(title_fs), esc(&theme.text)),
         );
     }
-    draw_panel(&mut ctx, panel, &y_ticks, &y_labels, x_dom);
+    draw_panel(&mut ctx, panel, &y_ticks, x_dom);
 
     match spec.geom {
         Geom::Point => geom::point::draw(&mut ctx, rows),
@@ -84,48 +98,77 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
         Geom::Histogram => geom::histogram::draw(&mut ctx, &resolved, hist.as_ref().unwrap(), spec.constants.alpha),
     }
 
+    draw_axes(&mut ctx, panel, &y_ticks, &y_labels, x_dom);
+
     let x_label = spec.x_label.as_deref().unwrap_or(x_name);
     let y_label = spec.y_label.as_deref().unwrap_or(y_name);
     draw_axis_titles(&mut ctx, panel, spec, x_label, y_label);
-    legend::draw(&mut ctx, &resolved, spec.geom, panel.right, panel.top);
+    match theme.legend {
+        LegendPosition::Right => {
+            legend::draw_right(&mut ctx.svg, &resolved, theme, spec.geom, panel.right + right_labels_w, panel.top)
+        }
+        LegendPosition::Top => {
+            legend::draw_top(&mut ctx.svg, &resolved, theme, spec.geom, panel.left, legend_top, spec.width - 20.0);
+        }
+    }
     Ok(ctx.svg.finish())
 }
 
-fn draw_panel(ctx: &mut Ctx, p: Panel, y_ticks: &[f64], y_labels: &[String], x_dom: (f64, f64)) {
+/// Panel background and gridlines.
+fn draw_panel(ctx: &mut Ctx, p: Panel, y_ticks: &[f64], x_dom: (f64, f64)) {
     let t = ctx.theme;
-    let fs = t.font_size;
     ctx.svg.rect(p.left, p.top, p.right - p.left, p.bottom - p.top, &format!(r#"fill="{}""#, esc(&t.panel_background)));
 
     let x_ticks = scale::ticks(x_dom, TICK_TARGET_X);
-    let x_step = scale::nice_step(x_dom.1 - x_dom.0, TICK_TARGET_X);
 
     if let Some(grid) = &t.grid {
         let a = format!(r#"stroke="{}" stroke-width="1""#, esc(grid));
         ctx.svg.open(r#"g class="grid""#);
-        for &v in &x_ticks {
-            let x = ctx.x.map(v);
-            ctx.svg.line(x, p.top, x, p.bottom, &a);
+        if t.grid_x {
+            for &v in &x_ticks {
+                let x = ctx.x.map(v);
+                ctx.svg.line(x, p.top, x, p.bottom, &a);
+            }
         }
-        for &v in y_ticks {
-            let y = ctx.y.map(v);
-            ctx.svg.line(p.left, y, p.right, y, &a);
+        if t.grid_y {
+            for &v in y_ticks {
+                let y = ctx.y.map(v);
+                ctx.svg.line(p.left, y, p.right, y, &a);
+            }
         }
         ctx.svg.close("g");
     }
+}
+
+/// Panel border, axis lines, ticks and tick labels — drawn after the data so they sit on top.
+fn draw_axes(ctx: &mut Ctx, p: Panel, y_ticks: &[f64], y_labels: &[String], x_dom: (f64, f64)) {
+    let t = ctx.theme;
+    let fs = t.font_size;
+    let x_ticks = scale::ticks(x_dom, TICK_TARGET_X);
+    let x_step = scale::nice_step(x_dom.1 - x_dom.0, TICK_TARGET_X);
     if let Some(border) = &t.panel_border {
         ctx.svg.rect(p.left, p.top, p.right - p.left, p.bottom - p.top, &format!(r#"fill="none" stroke="{}""#, esc(border)));
     }
+    // Which side the y axis sits on, and which way its ticks point.
+    let (y_axis_x, tick_dir) = if t.y_axis_right { (p.right, 1.0) } else { (p.left, -1.0) };
     if let Some(axis) = &t.axis_line {
-        let a = format!(r#"stroke="{}" stroke-width="1""#, esc(axis));
+        let a = format!(r#"stroke="{}" stroke-width="{}""#, esc(axis), n(t.axis_line_width));
         ctx.svg.line(p.left, p.bottom, p.right, p.bottom, &a);
-        ctx.svg.line(p.left, p.top, p.left, p.bottom, &a);
-        for &v in &x_ticks {
-            let x = ctx.x.map(v);
-            ctx.svg.line(x, p.bottom, x, p.bottom + 4.0, &a);
+        if t.y_axis_line {
+            ctx.svg.line(y_axis_x, p.top, y_axis_x, p.bottom, &a);
         }
-        for &v in y_ticks {
-            let y = ctx.y.map(v);
-            ctx.svg.line(p.left - 4.0, y, p.left, y, &a);
+        if t.ticks {
+            let thin = format!(r#"stroke="{}" stroke-width="1""#, esc(axis));
+            for &v in &x_ticks {
+                let x = ctx.x.map(v);
+                ctx.svg.line(x, p.bottom, x, p.bottom + 4.0, &thin);
+            }
+            if t.y_axis_line {
+                for &v in y_ticks {
+                    let y = ctx.y.map(v);
+                    ctx.svg.line(y_axis_x + 4.0 * tick_dir, y, y_axis_x, y, &thin);
+                }
+            }
         }
     }
 
@@ -135,9 +178,10 @@ fn draw_panel(ctx: &mut Ctx, p: Panel, y_ticks: &[f64], y_labels: &[String], x_d
         ctx.svg.text(ctx.x.map(v), p.bottom + 6.0 + fs, &scale::format_tick(v, x_step), &label);
     }
     ctx.svg.close("g");
-    ctx.svg.open(r#"g class="axis-y" text-anchor="end""#);
+    let anchor = if t.y_axis_right { "start" } else { "end" };
+    ctx.svg.open(&format!(r#"g class="axis-y" text-anchor="{anchor}""#));
     for (&v, s) in y_ticks.iter().zip(y_labels) {
-        ctx.svg.text(p.left - 7.0, ctx.y.map(v) + fs * 0.35, s, &label);
+        ctx.svg.text(y_axis_x + 7.0 * tick_dir, ctx.y.map(v) + fs * 0.35, s, &label);
     }
     ctx.svg.close("g");
 }

@@ -15,28 +15,6 @@ expression: svg
 <line x1="55.2" y1="176.18" x2="502.4" y2="176.18" stroke="#e6e6e3" stroke-width="1"/>
 <line x1="55.2" y1="87.39" x2="502.4" y2="87.39" stroke="#e6e6e3" stroke-width="1"/>
 </g>
-<line x1="55.2" y1="385.2" x2="502.4" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="55.2" y1="16" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="88.58" y1="385.2" x2="88.58" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="193.67" y1="385.2" x2="193.67" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="298.77" y1="385.2" x2="298.77" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="403.86" y1="385.2" x2="403.86" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="353.77" x2="55.2" y2="353.77" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="264.97" x2="55.2" y2="264.97" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="176.18" x2="55.2" y2="176.18" stroke="#8a8a85" stroke-width="1"/>
-<line x1="51.2" y1="87.39" x2="55.2" y2="87.39" stroke="#8a8a85" stroke-width="1"/>
-<g class="axis-x" text-anchor="middle">
-<text x="88.58" y="403.2" font-size="12" fill="#5f5f5a">35</text>
-<text x="193.67" y="403.2" font-size="12" fill="#5f5f5a">40</text>
-<text x="298.77" y="403.2" font-size="12" fill="#5f5f5a">45</text>
-<text x="403.86" y="403.2" font-size="12" fill="#5f5f5a">50</text>
-</g>
-<g class="axis-y" text-anchor="end">
-<text x="48.2" y="357.97" font-size="12" fill="#5f5f5a">14</text>
-<text x="48.2" y="269.17" font-size="12" fill="#5f5f5a">16</text>
-<text x="48.2" y="180.38" font-size="12" fill="#5f5f5a">18</text>
-<text x="48.2" y="91.59" font-size="12" fill="#5f5f5a">20</text>
-</g>
 <g class="geom-point">
 <circle cx="227.3" cy="91.83" r="6.58" fill="#2e8aa2" fill-opacity="0.85"/>
 <circle cx="157.94" cy="198.38" r="6.21" fill="#3a97a2" fill-opacity="0.58"/>
@@ -129,6 +107,28 @@ expression: svg
 <circle cx="389.15" cy="291.61" r="7.99" fill="#2e4992" fill-opacity="0.35"/>
 <circle cx="315.58" cy="318.25" r="5.96" fill="#469fa0" fill-opacity="0.28"/>
 </g>
+<line x1="55.2" y1="385.2" x2="502.4" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="55.2" y1="16" x2="55.2" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="88.58" y1="385.2" x2="88.58" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="193.67" y1="385.2" x2="193.67" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="298.77" y1="385.2" x2="298.77" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="403.86" y1="385.2" x2="403.86" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="353.77" x2="55.2" y2="353.77" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="264.97" x2="55.2" y2="264.97" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="176.18" x2="55.2" y2="176.18" stroke="#8a8a85" stroke-width="1"/>
+<line x1="51.2" y1="87.39" x2="55.2" y2="87.39" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="88.58" y="403.2" font-size="12" fill="#5f5f5a">35</text>
+<text x="193.67" y="403.2" font-size="12" fill="#5f5f5a">40</text>
+<text x="298.77" y="403.2" font-size="12" fill="#5f5f5a">45</text>
+<text x="403.86" y="403.2" font-size="12" fill="#5f5f5a">50</text>
+</g>
+<g class="axis-y" text-anchor="end">
+<text x="48.2" y="357.97" font-size="12" fill="#5f5f5a">14</text>
+<text x="48.2" y="269.17" font-size="12" fill="#5f5f5a">16</text>
+<text x="48.2" y="180.38" font-size="12" fill="#5f5f5a">18</text>
+<text x="48.2" y="91.59" font-size="12" fill="#5f5f5a">20</text>
+</g>
 <text x="278.8" y="426" font-size="12.6" fill="#1f1f1c" text-anchor="middle">bill_length_mm</text>
 <text x="28" y="200.6" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28 200.6)">bill_depth_mm</text>
 <g class="legend">
@@ -142,20 +142,20 @@ expression: svg
 <line x1="530.4" y1="61.61" x2="533.4" y2="61.61" stroke="#5f5f5a"/>
 <text x="544.4" y="65.81" font-size="12" fill="#5f5f5a">5000</text>
 <text x="518.4" y="174" font-size="12" font-weight="bold" fill="#1f1f1c">body_mass_g</text>
-<circle cx="527.4" cy="191" r="2.97" fill="#5f5f5a" fill-opacity="0.85"/>
-<text x="544.4" y="195.2" font-size="12" fill="#5f5f5a">3000</text>
-<circle cx="527.4" cy="209" r="5.98" fill="#5f5f5a" fill-opacity="0.85"/>
-<text x="544.4" y="213.2" font-size="12" fill="#5f5f5a">4000</text>
-<circle cx="527.4" cy="227.92" r="7.92" fill="#5f5f5a" fill-opacity="0.85"/>
-<text x="544.4" y="232.12" font-size="12" fill="#5f5f5a">5000</text>
+<circle cx="526.32" cy="191" r="2.97" fill="#5f5f5a" fill-opacity="0.85"/>
+<text x="542.23" y="195.2" font-size="12" fill="#5f5f5a">3000</text>
+<circle cx="526.32" cy="209" r="5.98" fill="#5f5f5a" fill-opacity="0.85"/>
+<text x="542.23" y="213.2" font-size="12" fill="#5f5f5a">4000</text>
+<circle cx="526.32" cy="227.92" r="7.92" fill="#5f5f5a" fill-opacity="0.85"/>
+<text x="542.23" y="232.12" font-size="12" fill="#5f5f5a">5000</text>
 <text x="518.4" y="265.83" font-size="12" font-weight="bold" fill="#1f1f1c">bill_depth_mm</text>
-<circle cx="527.4" cy="282.83" r="5" fill="#5f5f5a" fill-opacity="0.19"/>
-<text x="544.4" y="287.03" font-size="12" fill="#5f5f5a">14</text>
-<circle cx="527.4" cy="300.83" r="5" fill="#5f5f5a" fill-opacity="0.41"/>
-<text x="544.4" y="305.03" font-size="12" fill="#5f5f5a">16</text>
-<circle cx="527.4" cy="318.83" r="5" fill="#5f5f5a" fill-opacity="0.64"/>
-<text x="544.4" y="323.03" font-size="12" fill="#5f5f5a">18</text>
-<circle cx="527.4" cy="336.83" r="5" fill="#5f5f5a" fill-opacity="0.86"/>
-<text x="544.4" y="341.03" font-size="12" fill="#5f5f5a">20</text>
+<circle cx="523.4" cy="282.83" r="5" fill="#5f5f5a" fill-opacity="0.19"/>
+<text x="536.4" y="287.03" font-size="12" fill="#5f5f5a">14</text>
+<circle cx="523.4" cy="300.83" r="5" fill="#5f5f5a" fill-opacity="0.41"/>
+<text x="536.4" y="305.03" font-size="12" fill="#5f5f5a">16</text>
+<circle cx="523.4" cy="318.83" r="5" fill="#5f5f5a" fill-opacity="0.64"/>
+<text x="536.4" y="323.03" font-size="12" fill="#5f5f5a">18</text>
+<circle cx="523.4" cy="336.83" r="5" fill="#5f5f5a" fill-opacity="0.86"/>
+<text x="536.4" y="341.03" font-size="12" fill="#5f5f5a">20</text>
 </g>
 </svg>

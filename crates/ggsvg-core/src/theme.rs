@@ -6,18 +6,41 @@ pub struct Theme {
     pub background: String,
     pub panel_background: String,
     pub panel_border: Option<String>,
+    /// Gridline color; `None` for no grid.
     pub grid: Option<String>,
+    /// Draw vertical gridlines (at x ticks).
+    pub grid_x: bool,
+    /// Draw horizontal gridlines (at y ticks).
+    pub grid_y: bool,
+    /// Axis line color; `None` for no axis lines or tick marks.
     pub axis_line: Option<String>,
+    pub axis_line_width: f64,
+    /// Draw the y axis line (the x axis line is always drawn when `axis_line` is set).
+    pub y_axis_line: bool,
+    /// Draw short tick marks on the axes.
+    pub ticks: bool,
+    /// Put y tick labels on the right of the panel.
+    pub y_axis_right: bool,
     pub text: String,
     pub subtle_text: String,
     pub font_family: String,
     pub font_size: f64,
+    /// Title size relative to `font_size`.
+    pub title_scale: f64,
+    pub title_bold: bool,
+    pub legend: LegendPosition,
     /// Default mark color when nothing is mapped to color.
     pub mark: String,
     /// Categorical palette for text columns mapped to color; cycles when exhausted.
     pub palette: Vec<String>,
     /// Gradient stops (low → high) for numeric columns mapped to color.
     pub gradient: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LegendPosition {
+    Right,
+    Top,
 }
 
 fn strings(v: &[&str]) -> Vec<String> {
@@ -39,11 +62,20 @@ impl Theme {
             panel_background: "#ffffff".into(),
             panel_border: None,
             grid: Some("#e6e6e3".into()),
+            grid_x: true,
+            grid_y: true,
             axis_line: Some("#8a8a85".into()),
+            axis_line_width: 1.0,
+            y_axis_line: true,
+            ticks: true,
+            y_axis_right: false,
             text: "#1f1f1c".into(),
             subtle_text: "#5f5f5a".into(),
             font_family: "Liberation Sans, Helvetica, Arial, sans-serif".into(),
             font_size: 12.0,
+            title_scale: 1.35,
+            title_bold: true,
+            legend: LegendPosition::Right,
             mark: "#2f6fb0".into(),
             palette: strings(&["#2f6fb0", "#e0703a", "#3a9a5b", "#c94a63", "#7d5bb5", "#b38a1c", "#2a9ab0", "#8a6248"]),
             gradient: strings(&["#e8f0d4", "#7cc49a", "#2e8fa3", "#2f4f9a", "#2b1e5e"]),
@@ -98,7 +130,64 @@ impl Theme {
         }
     }
 
+    /// Broadcast-news style: big bold title, horizontal gridlines only,
+    /// a heavy baseline, no ticks, legend on top.
+    pub fn news() -> Self {
+        Self {
+            name: "News",
+            grid: Some("#cbcbcb".into()),
+            grid_x: false,
+            axis_line: Some("#333333".into()),
+            axis_line_width: 1.8,
+            y_axis_line: false,
+            ticks: false,
+            text: "#222222".into(),
+            subtle_text: "#222222".into(),
+            font_family: "Helvetica, Arial, Liberation Sans, sans-serif".into(),
+            font_size: 13.0,
+            title_scale: 1.9,
+            legend: LegendPosition::Top,
+            mark: "#1380a1".into(),
+            palette: strings(&["#1380a1", "#faab18", "#990000", "#588300", "#6e3c8f", "#e2622b", "#5d6d75", "#c2387c"]),
+            gradient: strings(&["#e5f1f5", "#8fc3d3", "#1380a1", "#0b4f66", "#06293a"]),
+            ..Self::light()
+        }
+    }
+
+    /// Financial-paper style: salmon paper background, horizontal gridlines,
+    /// y labels on the right, regular-weight title, legend on top.
+    pub fn finance() -> Self {
+        Self {
+            name: "Finance",
+            background: "#fff1e5".into(),
+            panel_background: "#fff1e5".into(),
+            grid: Some("#e3d3c4".into()),
+            grid_x: false,
+            axis_line: Some("#66605c".into()),
+            y_axis_line: false,
+            y_axis_right: true,
+            text: "#33302e".into(),
+            subtle_text: "#66605c".into(),
+            font_family: "Helvetica, Arial, Liberation Sans, sans-serif".into(),
+            title_scale: 1.6,
+            title_bold: false,
+            legend: LegendPosition::Top,
+            mark: "#0f5499".into(),
+            palette: strings(&["#0f5499", "#990f3d", "#0d7680", "#ff7faa", "#96cc28", "#593380", "#ff8833", "#262a33"]),
+            gradient: strings(&["#f2dfce", "#c2b5b9", "#7d8fb0", "#0f5499", "#0a2f5c"]),
+            ..Self::light()
+        }
+    }
+
     pub fn presets() -> Vec<Theme> {
-        vec![Self::light(), Self::dark(), Self::minimal(), Self::classic(), Self::gray()]
+        vec![
+            Self::light(),
+            Self::dark(),
+            Self::minimal(),
+            Self::classic(),
+            Self::gray(),
+            Self::news(),
+            Self::finance(),
+        ]
     }
 }

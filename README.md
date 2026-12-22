@@ -12,7 +12,7 @@ Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, choos
 
 - **Charts:** scatter, line (one line per color group), and histogram (stacked by a text color column).
 - **Mappings:** pick any numeric column for x and y. Color can be mapped to a numeric column (gradient) or a text column (palette). Alpha and size map to numeric columns. Each one can also be a constant.
-- **Themes:** Light, Dark, Minimal, Classic, Gray.
+- **Themes:** Light, Dark, Minimal, Classic, Gray, News (broadcast-news style: big bold title, horizontal grid, heavy baseline, legend on top) and Finance (financial-paper style: salmon background, y labels on the right, legend on top).
 - Title, axis labels, and canvas size are editable. A legend appears for each mapped aesthetic.
 - Exported SVGs are self-contained, with inline attributes, a viewBox, and no external CSS.
 

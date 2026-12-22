@@ -109,3 +109,21 @@ fn every_theme_preset() {
         check(&format!("theme_{name}"), &spec, &data("mixed.csv"));
     }
 }
+
+#[test]
+fn top_legend_with_gradient_and_size() {
+    for theme in [ggsvg_core::Theme::news(), ggsvg_core::Theme::finance()] {
+        let name = format!("top_legend_{}", theme.name.to_lowercase());
+        let spec = PlotSpec {
+            aes: Aes {
+                color: Some("body_mass_g".into()),
+                size: Some("bill_depth_mm".into()),
+                ..aes("bill_length_mm", "bill_depth_mm")
+            },
+            title: "Bill shape".into(),
+            theme,
+            ..PlotSpec::default()
+        };
+        check(&name, &spec, &data("mixed.csv"));
+    }
+}

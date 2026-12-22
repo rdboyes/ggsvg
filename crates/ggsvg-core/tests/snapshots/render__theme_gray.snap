@@ -16,18 +16,6 @@ expression: svg
 <line x1="55.2" y1="191.13" x2="505.2" y2="191.13" stroke="#ffffff" stroke-width="1"/>
 <line x1="55.2" y1="108.68" x2="505.2" y2="108.68" stroke="#ffffff" stroke-width="1"/>
 </g>
-<g class="axis-x" text-anchor="middle">
-<text x="88.79" y="403.2" font-size="12" fill="#5f5f5a">35</text>
-<text x="194.54" y="403.2" font-size="12" fill="#5f5f5a">40</text>
-<text x="300.29" y="403.2" font-size="12" fill="#5f5f5a">45</text>
-<text x="406.05" y="403.2" font-size="12" fill="#5f5f5a">50</text>
-</g>
-<g class="axis-y" text-anchor="end">
-<text x="48.2" y="360.22" font-size="12" fill="#5f5f5a">14</text>
-<text x="48.2" y="277.77" font-size="12" fill="#5f5f5a">16</text>
-<text x="48.2" y="195.33" font-size="12" fill="#5f5f5a">18</text>
-<text x="48.2" y="112.88" font-size="12" fill="#5f5f5a">20</text>
-</g>
 <g class="geom-point">
 <circle cx="228.38" cy="112.81" r="3.5" fill="#2f6fb0" fill-opacity="0.85"/>
 <circle cx="158.58" cy="211.74" r="3.5" fill="#2f6fb0" fill-opacity="0.85"/>
@@ -119,6 +107,18 @@ expression: svg
 <circle cx="336.25" cy="318.92" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
 <circle cx="391.24" cy="298.3" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
 <circle cx="317.21" cy="323.04" r="3.5" fill="#3a9a5b" fill-opacity="0.85"/>
+</g>
+<g class="axis-x" text-anchor="middle">
+<text x="88.79" y="403.2" font-size="12" fill="#5f5f5a">35</text>
+<text x="194.54" y="403.2" font-size="12" fill="#5f5f5a">40</text>
+<text x="300.29" y="403.2" font-size="12" fill="#5f5f5a">45</text>
+<text x="406.05" y="403.2" font-size="12" fill="#5f5f5a">50</text>
+</g>
+<g class="axis-y" text-anchor="end">
+<text x="48.2" y="360.22" font-size="12" fill="#5f5f5a">14</text>
+<text x="48.2" y="277.77" font-size="12" fill="#5f5f5a">16</text>
+<text x="48.2" y="195.33" font-size="12" fill="#5f5f5a">18</text>
+<text x="48.2" y="112.88" font-size="12" fill="#5f5f5a">20</text>
 </g>
 <text x="280.2" y="426" font-size="12.6" fill="#1f1f1c" text-anchor="middle">bill_length_mm</text>
 <text x="28" y="213.8" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28 213.8)">bill_depth_mm</text>

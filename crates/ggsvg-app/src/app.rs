@@ -71,17 +71,9 @@ impl App {
     fn load(&mut self, path: &Path) {
         match DataFrame::from_csv_path(path) {
             Ok(df) => {
-                let numeric: Vec<String> = df.numeric_column_names().map(str::to_owned).collect();
-                // Column names from the previous file no longer apply.
-                self.spec.aes = ggsvg_core::Aes {
-                    x: numeric.first().cloned(),
-                    y: numeric.get(1).cloned(),
-                    ..Default::default()
-                };
+                // Columns are assigned by the user (by dragging pills); none from the previous file apply.
+                self.spec.aes = ggsvg_core::Aes::default();
                 self.status = format!("Loaded {} ({} rows, {} columns)", path.display(), df.nrows(), df.columns.len());
-                if numeric.len() < 2 {
-                    self.status = format!("{} needs at least two numeric columns", path.display());
-                }
                 self.df = Some(df);
                 self.path = Some(path.to_owned());
                 self.selected = None;

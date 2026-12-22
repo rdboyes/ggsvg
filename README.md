@@ -11,6 +11,7 @@ Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, then 
 ## Using it
 
 - **Column pills** across the top show every column in the file: `#` for numeric, `Aa` for text. A pill is grey until it's used, then highlighted with badges for what it's mapped to.
+  - Nothing is assigned when a file opens. Until the chart's required columns are set (x, plus y for scatter and line charts), the canvas shows a drop box for each; drag a pill into it.
   - Drag a pill onto the **x or y axis** to plot it.
   - Drag a pill over the **plot area**. Boxes for color, alpha and size fade in; drop on one to map the column to it. Boxes the column can't be used for are dimmed.
   - Right-click a pill to assign or unassign it without dragging.

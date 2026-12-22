@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 use eframe::egui;
 use ggsvg_core::{Channel, DataFrame, Geom, PlotSpec, Theme};
@@ -16,6 +17,29 @@ pub struct App {
     rendered_for: Option<(PlotSpec, f32)>,
     rasterizer: Rasterizer,
     status: String,
+    /// Result of a file dialog running on a background thread (`None` = cancelled).
+    dialog: Option<Receiver<Option<DialogResult>>>,
+}
+
+enum DialogResult {
+    Open(PathBuf),
+    /// Where to save, and the SVG as it was when the dialog was opened.
+    Export(PathBuf, String),
+}
+
+/// Runs a file dialog off the UI thread, so the window keeps answering the
+/// compositor (a blocking dialog makes it look frozen), and wakes the UI when done.
+fn spawn_dialog<F>(ctx: &egui::Context, run: F) -> Receiver<Option<DialogResult>>
+where
+    F: Future<Output = Option<DialogResult>> + Send + 'static,
+{
+    let (tx, rx) = std::sync::mpsc::channel();
+    let ctx = ctx.clone();
+    std::thread::spawn(move || {
+        let _ = tx.send(pollster::block_on(run));
+        ctx.request_repaint();
+    });
+    rx
 }
 
 impl App {
@@ -29,6 +53,7 @@ impl App {
             rendered_for: None,
             rasterizer: Rasterizer::new(),
             status: String::new(),
+            dialog: None,
         };
         if let Some(p) = initial {
             app.load(&p);
@@ -58,22 +83,48 @@ impl App {
         }
     }
 
-    fn open_dialog(&mut self) {
-        if let Some(p) = rfd::FileDialog::new().add_filter("CSV", &["csv", "tsv", "txt"]).pick_file() {
-            self.load(&p);
+    fn open_dialog(&mut self, ctx: &egui::Context) {
+        if self.dialog.is_some() {
+            return;
         }
+        let dialog = rfd::AsyncFileDialog::new().add_filter("CSV", &["csv", "tsv", "txt"]);
+        self.dialog = Some(spawn_dialog(ctx, async move {
+            dialog.pick_file().await.map(|f| DialogResult::Open(f.path().to_owned()))
+        }));
     }
 
-    fn export_dialog(&mut self) {
+    fn export_dialog(&mut self, ctx: &egui::Context) {
         let Ok(svg) = &self.svg else { return };
-        let stem = self.path.as_ref().and_then(|p| p.file_stem()).map_or("plot".into(), |s| s.to_string_lossy().into_owned());
-        let Some(p) = rfd::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(format!("{stem}.svg")).save_file() else {
+        if self.dialog.is_some() {
             return;
+        }
+        let svg = svg.clone();
+        let stem = self.path.as_ref().and_then(|p| p.file_stem()).map_or("plot".into(), |s| s.to_string_lossy().into_owned());
+        let dialog = rfd::AsyncFileDialog::new().add_filter("SVG", &["svg"]).set_file_name(format!("{stem}.svg"));
+        self.dialog = Some(spawn_dialog(ctx, async move {
+            dialog.save_file().await.map(|f| DialogResult::Export(f.path().to_owned(), svg))
+        }));
+    }
+
+    /// Acts on a finished file dialog, if any.
+    fn poll_dialog(&mut self) {
+        let Some(rx) = &self.dialog else { return };
+        let result = match rx.try_recv() {
+            Err(TryRecvError::Empty) => return,
+            Ok(r) => r,
+            Err(TryRecvError::Disconnected) => None,
         };
-        self.status = match std::fs::write(&p, svg) {
-            Ok(()) => format!("Exported {}", p.display()),
-            Err(e) => format!("Could not write {}: {e}", p.display()),
-        };
+        self.dialog = None;
+        match result {
+            Some(DialogResult::Open(p)) => self.load(&p),
+            Some(DialogResult::Export(p, svg)) => {
+                self.status = match std::fs::write(&p, svg) {
+                    Ok(()) => format!("Exported {}", p.display()),
+                    Err(e) => format!("Could not write {}: {e}", p.display()),
+                };
+            }
+            None => {}
+        }
     }
 
     /// Re-renders the SVG and preview texture when the spec or display scale changed.
@@ -217,6 +268,7 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.poll_dialog();
 
         let dropped: Option<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).find(|p| !p.as_os_str().is_empty()));
         if let Some(p) = dropped {
@@ -229,20 +281,21 @@ impl eframe::App for App {
             )
         });
         if open {
-            self.open_dialog();
+            self.open_dialog(&ctx);
         }
         if export {
-            self.export_dialog();
+            self.export_dialog(&ctx);
         }
 
         egui::Panel::top("menu").show(ui, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("File", |ui| {
-                    if ui.button("Open CSV…  (Ctrl+O)").clicked() {
-                        self.open_dialog();
+                    let idle = self.dialog.is_none();
+                    if ui.add_enabled(idle, egui::Button::new("Open CSV…  (Ctrl+O)")).clicked() {
+                        self.open_dialog(&ctx);
                     }
-                    if ui.add_enabled(self.svg.is_ok(), egui::Button::new("Export SVG…  (Ctrl+S)")).clicked() {
-                        self.export_dialog();
+                    if ui.add_enabled(idle && self.svg.is_ok(), egui::Button::new("Export SVG…  (Ctrl+S)")).clicked() {
+                        self.export_dialog(&ctx);
                     }
                     ui.separator();
                     if ui.button("Quit").clicked() {

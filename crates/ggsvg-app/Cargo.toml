@@ -6,5 +6,6 @@ edition = "2024"
 [dependencies]
 eframe = "0.38.1"
 ggsvg-core = { version = "0.1.0", path = "../ggsvg-core" }
+pollster = "1.0.3"
 resvg = "0.51.0"
 rfd = "0.18.0"

@@ -110,15 +110,15 @@ expression: svg
 <text x="389.1" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">bill_length_mm</text>
 <text x="121.8" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 121.8 199.7)">bill_depth_mm</text>
 <defs><linearGradient id="ggsvg-bar-0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000004"/><stop offset="0.1" stop-color="#160d37"/><stop offset="0.2" stop-color="#3b1165"/><stop offset="0.3" stop-color="#631a7d"/><stop offset="0.4" stop-color="#8b2880"/><stop offset="0.5" stop-color="#b5367a"/><stop offset="0.6" stop-color="#db4b68"/><stop offset="0.7" stop-color="#f27162"/><stop offset="0.8" stop-color="#fc9f70"/><stop offset="0.9" stop-color="#fece92"/><stop offset="1" stop-color="#fcfdbf"/></linearGradient></defs>
-<text x="16" y="159.6" font-size="12" fill="#1f1f1c">body_mass_g</text>
-<rect x="16" y="166.8" width="17" height="85" fill="url(#ggsvg-bar-0)"/>
-<line x1="16" y1="246.12" x2="20" y2="246.12" stroke="#ffffff" stroke-opacity="0.8"/>
-<line x1="29" y1="246.12" x2="33" y2="246.12" stroke="#ffffff" stroke-opacity="0.8"/>
-<text x="38" y="249.9" font-size="10.8" fill="#5f5f5a">3000</text>
-<line x1="16" y1="216.53" x2="20" y2="216.53" stroke="#ffffff" stroke-opacity="0.8"/>
-<line x1="29" y1="216.53" x2="33" y2="216.53" stroke="#ffffff" stroke-opacity="0.8"/>
-<text x="38" y="220.31" font-size="10.8" fill="#5f5f5a">4000</text>
-<line x1="16" y1="186.95" x2="20" y2="186.95" stroke="#ffffff" stroke-opacity="0.8"/>
-<line x1="29" y1="186.95" x2="33" y2="186.95" stroke="#ffffff" stroke-opacity="0.8"/>
-<text x="38" y="190.73" font-size="10.8" fill="#5f5f5a">5000</text>
+<text x="16" y="179.9" font-size="12" fill="#1f1f1c">body_mass_g</text>
+<rect x="16" y="187.1" width="17" height="85" fill="url(#ggsvg-bar-0)"/>
+<line x1="16" y1="266.42" x2="20" y2="266.42" stroke="#ffffff" stroke-opacity="0.8"/>
+<line x1="29" y1="266.42" x2="33" y2="266.42" stroke="#ffffff" stroke-opacity="0.8"/>
+<text x="38" y="270.2" font-size="10.8" fill="#5f5f5a">3000</text>
+<line x1="16" y1="236.83" x2="20" y2="236.83" stroke="#ffffff" stroke-opacity="0.8"/>
+<line x1="29" y1="236.83" x2="33" y2="236.83" stroke="#ffffff" stroke-opacity="0.8"/>
+<text x="38" y="240.61" font-size="10.8" fill="#5f5f5a">4000</text>
+<line x1="16" y1="207.25" x2="20" y2="207.25" stroke="#ffffff" stroke-opacity="0.8"/>
+<line x1="29" y1="207.25" x2="33" y2="207.25" stroke="#ffffff" stroke-opacity="0.8"/>
+<text x="38" y="211.03" font-size="10.8" fill="#5f5f5a">5000</text>
 </svg>

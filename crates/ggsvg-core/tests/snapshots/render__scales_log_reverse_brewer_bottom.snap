@@ -141,14 +141,14 @@ expression: svg
 </g>
 <text x="349.7" y="372.8" font-size="12.6" fill="#1f1f1c" text-anchor="middle">bill_length_mm</text>
 <text x="28.6" y="201.4" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 201.4)">body_mass_g</text>
-<text x="75.4" y="401.5" font-size="12" fill="#1f1f1c">Species</text>
-<rect x="135.8" y="388.8" width="17" height="17" fill="#ffffff"/>
-<circle cx="144.3" cy="397.3" r="2.61" fill="#e41a1c"/>
-<text x="157.8" y="401.08" font-size="10.8" fill="#5f5f5a">Adelie</text>
-<rect x="206.68" y="388.8" width="17" height="17" fill="#ffffff"/>
-<polygon points="215.18,394.04 218,398.93 212.36,398.93" fill="#377eb8"/>
-<text x="228.68" y="401.08" font-size="10.8" fill="#5f5f5a">Chinstrap</text>
-<rect x="297" y="388.8" width="17" height="17" fill="#ffffff"/>
-<rect x="303.18" y="394.98" width="4.64" height="4.64" fill="#4daf4a"/>
-<text x="319" y="401.08" font-size="10.8" fill="#5f5f5a">Gentoo</text>
+<text x="173.76" y="401.5" font-size="12" fill="#1f1f1c">Species</text>
+<rect x="234.16" y="388.8" width="17" height="17" fill="#ffffff"/>
+<circle cx="242.66" cy="397.3" r="2.61" fill="#e41a1c"/>
+<text x="256.16" y="401.08" font-size="10.8" fill="#5f5f5a">Adelie</text>
+<rect x="305.04" y="388.8" width="17" height="17" fill="#ffffff"/>
+<polygon points="313.54,394.04 316.36,398.93 310.72,398.93" fill="#377eb8"/>
+<text x="327.04" y="401.08" font-size="10.8" fill="#5f5f5a">Chinstrap</text>
+<rect x="395.36" y="388.8" width="17" height="17" fill="#ffffff"/>
+<rect x="401.54" y="394.98" width="4.64" height="4.64" fill="#4daf4a"/>
+<text x="417.36" y="401.08" font-size="10.8" fill="#5f5f5a">Gentoo</text>
 </svg>

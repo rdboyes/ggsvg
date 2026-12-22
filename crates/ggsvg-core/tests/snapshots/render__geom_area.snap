@@ -54,14 +54,14 @@ expression: svg
 </g>
 <text x="311.4" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">week</text>
 <text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">sales</text>
-<text x="568.6" y="176.6" font-size="12" fill="#1f1f1c">region</text>
-<rect x="568.6" y="183.8" width="17" height="17" fill="#ffffff"/>
-<rect x="569.6" y="184.8" width="15" height="15" fill="#2f6fb0" />
-<text x="590.6" y="196.08" font-size="10.8" fill="#5f5f5a">North</text>
-<rect x="568.6" y="200.8" width="17" height="17" fill="#ffffff"/>
-<rect x="569.6" y="201.8" width="15" height="15" fill="#e0703a" />
-<text x="590.6" y="213.08" font-size="10.8" fill="#5f5f5a">South</text>
-<rect x="568.6" y="217.8" width="17" height="17" fill="#ffffff"/>
-<rect x="569.6" y="218.8" width="15" height="15" fill="#3a9a5b" />
-<text x="590.6" y="230.08" font-size="10.8" fill="#5f5f5a">West</text>
+<text x="568.6" y="196.9" font-size="12" fill="#1f1f1c">region</text>
+<rect x="568.6" y="204.1" width="17" height="17" fill="#ffffff"/>
+<rect x="569.6" y="205.1" width="15" height="15" fill="#2f6fb0" />
+<text x="590.6" y="216.38" font-size="10.8" fill="#5f5f5a">North</text>
+<rect x="568.6" y="221.1" width="17" height="17" fill="#ffffff"/>
+<rect x="569.6" y="222.1" width="15" height="15" fill="#e0703a" />
+<text x="590.6" y="233.38" font-size="10.8" fill="#5f5f5a">South</text>
+<rect x="568.6" y="238.1" width="17" height="17" fill="#ffffff"/>
+<rect x="569.6" y="239.1" width="15" height="15" fill="#3a9a5b" />
+<text x="590.6" y="250.38" font-size="10.8" fill="#5f5f5a">West</text>
 </svg>

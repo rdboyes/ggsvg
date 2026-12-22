@@ -256,12 +256,16 @@ impl<'a> Renderer<'a> {
         // Legend.
         let mut legend_rect = None;
         if pos != LegendPosition::None {
+            // Center on the plotting region (panels, axes and axis titles; not the title or caption).
             let (l0, r0, t0, b0) = legend_box;
+            let mid_y = (t0 + ((b0 - t0) - lh) / 2.0).max(head);
+            let mid_x = (l0 + ((r0 - l0) - lw) / 2.0).max(MARGIN);
             let (lx, ly) = match pos {
-                LegendPosition::Right => (r0 + 14.0, grid_top + ((grid_bottom - grid_top) - lh).max(0.0) / 2.0),
-                LegendPosition::Left => (MARGIN, grid_top + ((grid_bottom - grid_top) - lh).max(0.0) / 2.0),
+                LegendPosition::Right => (r0 + 14.0, mid_y),
+                LegendPosition::Left => (MARGIN, mid_y),
+                // Top stays left-aligned with the panels, as the news and finance styles want.
                 LegendPosition::Top => (grid_left.max(l0), t0 - lh - 10.0),
-                LegendPosition::Bottom => (grid_left.max(l0), b0 + 10.0),
+                LegendPosition::Bottom => (mid_x, b0 + 10.0),
                 LegendPosition::None => unreachable!(),
             };
             guide::draw_all(&mut self.svg, &guides, spec, self.b, vertical, lx, ly);

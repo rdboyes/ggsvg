@@ -57,14 +57,14 @@ expression: svg
 </g>
 <text x="298.44" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">body_mass_g</text>
 <text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">ecdf</text>
-<text x="542.68" y="176.6" font-size="12" fill="#1f1f1c">species</text>
-<rect x="542.68" y="183.8" width="17" height="17" fill="#ffffff"/>
-<line x1="543.68" y1="192.3" x2="558.68" y2="192.3" stroke="#2f6fb0" stroke-width="1.42" stroke-linecap="butt"/>
-<text x="564.68" y="196.08" font-size="10.8" fill="#5f5f5a">Adelie</text>
-<rect x="542.68" y="200.8" width="17" height="17" fill="#ffffff"/>
-<line x1="543.68" y1="209.3" x2="558.68" y2="209.3" stroke="#e0703a" stroke-width="1.42" stroke-linecap="butt"/>
-<text x="564.68" y="213.08" font-size="10.8" fill="#5f5f5a">Chinstrap</text>
-<rect x="542.68" y="217.8" width="17" height="17" fill="#ffffff"/>
-<line x1="543.68" y1="226.3" x2="558.68" y2="226.3" stroke="#3a9a5b" stroke-width="1.42" stroke-linecap="butt"/>
-<text x="564.68" y="230.08" font-size="10.8" fill="#5f5f5a">Gentoo</text>
+<text x="542.68" y="196.9" font-size="12" fill="#1f1f1c">species</text>
+<rect x="542.68" y="204.1" width="17" height="17" fill="#ffffff"/>
+<line x1="543.68" y1="212.6" x2="558.68" y2="212.6" stroke="#2f6fb0" stroke-width="1.42" stroke-linecap="butt"/>
+<text x="564.68" y="216.38" font-size="10.8" fill="#5f5f5a">Adelie</text>
+<rect x="542.68" y="221.1" width="17" height="17" fill="#ffffff"/>
+<line x1="543.68" y1="229.6" x2="558.68" y2="229.6" stroke="#e0703a" stroke-width="1.42" stroke-linecap="butt"/>
+<text x="564.68" y="233.38" font-size="10.8" fill="#5f5f5a">Chinstrap</text>
+<rect x="542.68" y="238.1" width="17" height="17" fill="#ffffff"/>
+<line x1="543.68" y1="246.6" x2="558.68" y2="246.6" stroke="#3a9a5b" stroke-width="1.42" stroke-linecap="butt"/>
+<text x="564.68" y="250.38" font-size="10.8" fill="#5f5f5a">Gentoo</text>
 </svg>

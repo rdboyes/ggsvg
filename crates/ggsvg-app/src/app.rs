@@ -40,8 +40,12 @@ impl App {
         match DataFrame::from_csv_path(path) {
             Ok(df) => {
                 let numeric: Vec<String> = df.numeric_column_names().map(str::to_owned).collect();
-                self.spec.aes.x = numeric.first().cloned();
-                self.spec.aes.y = numeric.get(1).cloned();
+                // Column names from the previous file no longer apply.
+                self.spec.aes = ggsvg_core::Aes {
+                    x: numeric.first().cloned(),
+                    y: numeric.get(1).cloned(),
+                    ..Default::default()
+                };
                 self.status = format!("Loaded {} ({} rows, {} columns)", path.display(), df.nrows(), df.columns.len());
                 if numeric.len() < 2 {
                     self.status = format!("{} needs at least two numeric columns", path.display());
@@ -94,11 +98,35 @@ impl App {
 
     fn controls(&mut self, ui: &mut egui::Ui) {
         let numeric: Vec<String> = self.df.iter().flat_map(|df| df.numeric_column_names()).map(str::to_owned).collect();
+        let all: Vec<String> = self.df.iter().flat_map(|df| df.column_names()).map(str::to_owned).collect();
 
         ui.heading("Mapping");
         egui::Grid::new("mapping").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
             column_combo(ui, "x", &mut self.spec.aes.x, &numeric);
             column_combo(ui, "y", &mut self.spec.aes.y, &numeric);
+        });
+
+        ui.add_space(8.0);
+        ui.heading("Aesthetics");
+        let theme_mark = self.spec.theme.mark.clone();
+        let (aes, k) = (&mut self.spec.aes, &mut self.spec.constants);
+        egui::Grid::new("aesthetics").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
+            aesthetic_combo(ui, "color", &mut aes.color, &all, |ui| {
+                let current = k.color.as_deref().unwrap_or(&theme_mark);
+                let mut rgb = ggsvg_core::color::Rgb::parse(current).map_or([0, 0, 0], |c| [c.0, c.1, c.2]);
+                if egui::color_picker::color_edit_button_srgb(ui, &mut rgb).changed() {
+                    k.color = Some(ggsvg_core::color::Rgb(rgb[0], rgb[1], rgb[2]).hex());
+                }
+                if k.color.is_some() && ui.small_button("theme").on_hover_text("Use the theme's color").clicked() {
+                    k.color = None;
+                }
+            });
+            aesthetic_combo(ui, "alpha", &mut aes.alpha, &numeric, |ui| {
+                ui.add(egui::Slider::new(&mut k.alpha, 0.05..=1.0).fixed_decimals(2));
+            });
+            aesthetic_combo(ui, "size", &mut aes.size, &numeric, |ui| {
+                ui.add(egui::Slider::new(&mut k.size, 0.5..=12.0).suffix(" px").fixed_decimals(1));
+            });
         });
 
         ui.add_space(8.0);
@@ -243,4 +271,30 @@ fn data_table(ui: &mut egui::Ui, df: &DataFrame) {
     if df.nrows() > PREVIEW_ROWS {
         ui.weak(format!("… {} more rows", df.nrows() - PREVIEW_ROWS));
     }
+}
+
+/// A row choosing a column for an aesthetic, or "constant" with `constant_ui` to set its value.
+fn aesthetic_combo(
+    ui: &mut egui::Ui,
+    label: &str,
+    value: &mut Option<String>,
+    columns: &[String],
+    constant_ui: impl FnOnce(&mut egui::Ui),
+) {
+    ui.label(label);
+    ui.vertical(|ui| {
+        egui::ComboBox::from_id_salt(label)
+            .selected_text(value.as_deref().unwrap_or("constant"))
+            .width(160.0)
+            .show_ui(ui, |ui| {
+                ui.selectable_value(value, None, "constant");
+                for c in columns {
+                    ui.selectable_value(value, Some(c.clone()), c);
+                }
+            });
+        if value.is_none() {
+            ui.horizontal(constant_ui);
+        }
+    });
+    ui.end_row();
 }

@@ -38,3 +38,32 @@ fn scatter_chosen_columns_of_three() {
     let spec = PlotSpec { aes: aes("time_s", "pressure_kpa"), x_label: Some("Time (s)".into()), ..PlotSpec::default() };
     check("scatter_chosen_columns_of_three", &spec, &data("three_col.csv"));
 }
+
+#[test]
+fn categorical_color() {
+    let spec = PlotSpec {
+        aes: Aes { color: Some("species".into()), ..aes("bill_length_mm", "bill_depth_mm") },
+        ..PlotSpec::default()
+    };
+    check("categorical_color", &spec, &data("mixed.csv"));
+}
+
+#[test]
+fn continuous_color_size_alpha() {
+    let spec = PlotSpec {
+        aes: Aes {
+            color: Some("body_mass_g".into()),
+            size: Some("body_mass_g".into()),
+            alpha: Some("bill_depth_mm".into()),
+            ..aes("bill_length_mm", "bill_depth_mm")
+        },
+        ..PlotSpec::default()
+    };
+    check("continuous_color_size_alpha", &spec, &data("mixed.csv"));
+}
+
+#[test]
+fn text_column_on_size_is_an_error() {
+    let spec = PlotSpec { aes: Aes { size: Some("species".into()), ..aes("bill_length_mm", "bill_depth_mm") }, ..PlotSpec::default() };
+    assert!(render(&spec, &data("mixed.csv")).is_err());
+}

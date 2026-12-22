@@ -1,5 +1,5 @@
 //! Dev tool: render a CSV with the default spec and write SVG + PNG, to eyeball output without the GUI.
-//! Usage: cargo run -p ggsvg-app --example snapshot -- data.csv out_stem [x y]
+//! Usage: cargo run -p ggsvg-app --example snapshot -- data.csv out_stem [x y]   (env: TITLE, COLOR, SIZE, ALPHA)
 
 use ggsvg_core::{DataFrame, PlotSpec};
 use resvg::{tiny_skia, usvg};
@@ -12,6 +12,9 @@ fn main() {
     spec.aes.x = args.get(2).cloned().or_else(|| numeric.first().cloned());
     spec.aes.y = args.get(3).cloned().or_else(|| numeric.get(1).cloned());
     spec.title = std::env::var("TITLE").unwrap_or_default();
+    spec.aes.color = std::env::var("COLOR").ok();
+    spec.aes.size = std::env::var("SIZE").ok();
+    spec.aes.alpha = std::env::var("ALPHA").ok();
     let svg = ggsvg_core::render(&spec, &df).expect("render");
     std::fs::write(format!("{}.svg", args[1]), &svg).unwrap();
 

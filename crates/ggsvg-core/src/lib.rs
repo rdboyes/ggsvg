@@ -1,7 +1,10 @@
 //! ggsvg-core: turn a [`PlotSpec`] plus a [`DataFrame`] into a self-contained SVG string.
 
+pub mod color;
 pub mod data;
 pub mod geom;
+mod legend;
+mod mapping;
 mod render;
 pub mod scale;
 pub mod spec;
@@ -10,7 +13,7 @@ pub mod theme;
 
 pub use data::{Column, ColumnData, DataFrame};
 pub use render::render;
-pub use spec::{Aes, Geom, PlotSpec};
+pub use spec::{Aes, Constants, Geom, PlotSpec};
 pub use theme::Theme;
 
 #[derive(Debug, thiserror::Error)]

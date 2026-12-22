@@ -1,10 +1,32 @@
 use crate::Theme;
 
-/// Which column feeds each aesthetic.
+/// Which column feeds each aesthetic. `None` means not mapped (constants apply).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Aes {
     pub x: Option<String>,
     pub y: Option<String>,
+    /// Numeric → continuous gradient; text → categorical palette.
+    pub color: Option<String>,
+    /// Numeric only.
+    pub alpha: Option<String>,
+    /// Numeric only.
+    pub size: Option<String>,
+}
+
+/// Values used for aesthetics that are not mapped to a column.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Constants {
+    /// Hex color; `None` uses the theme's mark color.
+    pub color: Option<String>,
+    pub alpha: f64,
+    /// Point radius in px.
+    pub size: f64,
+}
+
+impl Default for Constants {
+    fn default() -> Self {
+        Self { color: None, alpha: 0.85, size: 3.5 }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -25,6 +47,7 @@ impl Geom {
 pub struct PlotSpec {
     pub geom: Geom,
     pub aes: Aes,
+    pub constants: Constants,
     pub theme: Theme,
     pub width: f64,
     pub height: f64,
@@ -39,6 +62,7 @@ impl Default for PlotSpec {
         Self {
             geom: Geom::default(),
             aes: Aes::default(),
+            constants: Constants::default(),
             theme: Theme::default(),
             width: 640.0,
             height: 440.0,

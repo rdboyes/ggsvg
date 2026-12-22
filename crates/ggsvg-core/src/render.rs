@@ -1,6 +1,7 @@
 use crate::scale::{self, LinearScale};
 use crate::svg::{Svg, esc, n};
-use crate::{DataFrame, Error, Geom, PlotSpec, Result, Theme};
+use crate::mapping;
+use crate::{DataFrame, Geom, PlotSpec, Result, Theme, legend};
 
 /// Shared state handed to geoms while drawing.
 pub struct Ctx<'a> {
@@ -24,20 +25,10 @@ const TICK_TARGET_Y: usize = 5;
 
 pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     let theme = &spec.theme;
-    let x_name = spec.aes.x.as_deref().ok_or(Error::MissingAes("x"))?;
-    let y_name = spec.aes.y.as_deref().ok_or(Error::MissingAes("y"))?;
-    let xs_all = df.numeric(x_name)?;
-    let ys_all = df.numeric(y_name)?;
-
-    let (xs, ys): (Vec<f64>, Vec<f64>) = xs_all
-        .iter()
-        .zip(ys_all)
-        .filter(|(x, y)| x.is_finite() && y.is_finite())
-        .map(|(x, y)| (*x, *y))
-        .unzip();
-    if xs.is_empty() {
-        return Err(Error::NoValidRows);
-    }
+    let resolved = mapping::resolve(spec, df)?;
+    let (xs, ys) = (&resolved.rows.x, &resolved.rows.y);
+    let x_name = spec.aes.x.as_deref().unwrap_or_default();
+    let y_name = spec.aes.y.as_deref().unwrap_or_default();
 
     let x_dom = scale::expand(scale::extent(xs.iter().copied()).unwrap(), 0.04);
     let y_dom = scale::expand(scale::extent(ys.iter().copied()).unwrap(), 0.04);
@@ -48,10 +39,11 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     let y_step = scale::nice_step(y_dom.1 - y_dom.0, TICK_TARGET_Y);
     let y_labels: Vec<String> = y_ticks.iter().map(|&v| scale::format_tick(v, y_step)).collect();
     let widest = y_labels.iter().map(|s| s.chars().count()).max().unwrap_or(1) as f64;
+    let legend_w = legend::width(&resolved, fs);
     let panel = Panel {
         left: 16.0 + fs * 1.4 + widest * fs * 0.6 + 8.0,
         top: 16.0 + title_h,
-        right: spec.width - 20.0,
+        right: spec.width - 20.0 - legend_w,
         bottom: spec.height - (16.0 + fs * 1.4 + fs + 10.0),
     };
 
@@ -74,12 +66,13 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     draw_panel(&mut ctx, panel, &y_ticks, &y_labels, x_dom);
 
     match spec.geom {
-        Geom::Point => crate::geom::point::draw(&mut ctx, &xs, &ys),
+        Geom::Point => crate::geom::point::draw(&mut ctx, &resolved.rows),
     }
 
     let x_label = spec.x_label.as_deref().unwrap_or(x_name);
     let y_label = spec.y_label.as_deref().unwrap_or(y_name);
     draw_axis_titles(&mut ctx, panel, spec, x_label, y_label);
+    legend::draw(&mut ctx, &resolved, panel.right, panel.top);
     Ok(ctx.svg.finish())
 }
 

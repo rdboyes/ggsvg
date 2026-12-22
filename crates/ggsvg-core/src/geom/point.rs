@@ -1,12 +1,13 @@
+use crate::mapping::Rows;
 use crate::render::Ctx;
-use crate::svg::esc;
+use crate::svg::{esc, n};
 
-pub fn draw(ctx: &mut Ctx, xs: &[f64], ys: &[f64]) {
-    let attrs = format!(r#"fill="{}" fill-opacity="0.8""#, esc(&ctx.theme.mark));
+pub fn draw(ctx: &mut Ctx, rows: &Rows) {
     ctx.svg.open(r#"g class="geom-point""#);
-    for (&x, &y) in xs.iter().zip(ys) {
-        let (px, py) = (ctx.x.map(x), ctx.y.map(y));
-        ctx.svg.circle(px, py, 3.5, &attrs);
+    for i in 0..rows.x.len() {
+        let (px, py) = (ctx.x.map(rows.x[i]), ctx.y.map(rows.y[i]));
+        let attrs = format!(r#"fill="{}" fill-opacity="{}""#, esc(&rows.color[i]), n(rows.alpha[i]));
+        ctx.svg.circle(px, py, rows.size[i], &attrs);
     }
     ctx.svg.close("g");
 }

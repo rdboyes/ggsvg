@@ -1,0 +1,37 @@
+# ggsvg
+
+A desktop GUI for making SVG charts from CSV files, built on a small grammar-of-graphics–style rendering library.
+
+```
+cargo run -p ggsvg-app [-- path/to/data.csv]
+```
+
+Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, choose a chart, then **File → Export SVG** (Ctrl+S).
+
+## Features
+
+- **Charts:** scatter, line (one line per color group), and histogram (stacked by a text color column).
+- **Mappings:** pick any numeric column for x and y. Color can be mapped to a numeric column (gradient) or a text column (palette). Alpha and size map to numeric columns. Each one can also be a constant.
+- **Themes:** Light, Dark, Minimal, Classic, Gray.
+- Title, axis labels, and canvas size are editable. A legend appears for each mapped aesthetic.
+- Exported SVGs are self-contained, with inline attributes, a viewBox, and no external CSS.
+
+## Layout
+
+| Crate | What |
+|---|---|
+| `crates/ggsvg-core` | `render(&PlotSpec, &DataFrame) -> String`. CSV loading, scales, geoms, legends, themes. No GUI dependencies. |
+| `crates/ggsvg-app` | eframe/egui GUI. The preview is rasterized with resvg. |
+
+Example data lives in `examples/data/`.
+
+## Development
+
+```
+cargo test                 # unit tests + SVG snapshot tests (insta); every snapshot is also parsed by usvg
+cargo clippy --workspace
+# render a CSV to SVG+PNG without the GUI:
+COLOR=species GEOM=histogram THEME=dark cargo run -p ggsvg-app --example snapshot -- examples/data/mixed.csv /tmp/out body_mass_g
+```
+
+To accept changed snapshots, run `cargo insta review`, or `INSTA_UPDATE=always cargo test`.

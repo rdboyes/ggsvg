@@ -95,3 +95,17 @@ fn histogram_ignores_y_and_rejects_numeric_color() {
     spec.aes.color = Some("bill_depth_mm".into());
     assert!(render(&spec, &data("mixed.csv")).is_err());
 }
+
+#[test]
+fn every_theme_preset() {
+    for theme in ggsvg_core::Theme::presets() {
+        let name = theme.name.to_lowercase();
+        let spec = PlotSpec {
+            aes: Aes { color: Some("species".into()), ..aes("bill_length_mm", "bill_depth_mm") },
+            title: format!("{} theme", theme.name),
+            theme,
+            ..PlotSpec::default()
+        };
+        check(&format!("theme_{name}"), &spec, &data("mixed.csv"));
+    }
+}

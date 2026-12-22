@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
-use ggsvg_core::{Channel, DataFrame, Geom, PlotSpec};
+use ggsvg_core::{Channel, DataFrame, Geom, PlotSpec, Theme};
 
 use crate::preview::Rasterizer;
 
@@ -102,12 +102,24 @@ impl App {
         let text: Vec<String> = all.iter().filter(|c| !numeric.contains(c)).cloned().collect();
 
         ui.heading("Chart");
-        let geom = &mut self.spec.geom;
+        let (geom, theme) = (&mut self.spec.geom, &mut self.spec.theme);
         egui::Grid::new("chart").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
             ui.label("type");
             egui::ComboBox::from_id_salt("geom").selected_text(geom.name()).width(160.0).show_ui(ui, |ui| {
                 for g in Geom::ALL {
                     ui.selectable_value(geom, g, g.name());
+                }
+            });
+            ui.end_row();
+            ui.label("theme");
+            egui::ComboBox::from_id_salt("theme").selected_text(theme.name).width(160.0).show_ui(ui, |ui| {
+                for preset in Theme::presets() {
+                    let selected = preset.name == theme.name;
+                    if ui.selectable_label(selected, preset.name).clicked() && !selected {
+                        // Match the window's own look to the plot's background.
+                        ui.ctx().set_theme(if preset.dark { egui::Theme::Dark } else { egui::Theme::Light });
+                        *theme = preset;
+                    }
                 }
             });
             ui.end_row();

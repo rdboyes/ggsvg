@@ -127,3 +127,23 @@ fn top_legend_with_gradient_and_size() {
         check(&name, &spec, &data("mixed.csv"));
     }
 }
+
+#[test]
+fn layout_hit_testing() {
+    use ggsvg_core::{Element, render_with_layout};
+    let spec = PlotSpec {
+        aes: Aes { color: Some("species".into()), ..aes("bill_length_mm", "bill_depth_mm") },
+        title: "T".into(),
+        ..PlotSpec::default()
+    };
+    let (_, layout) = render_with_layout(&spec, &data("mixed.csv")).unwrap();
+    let center = |e| {
+        let r = layout.rects(e).next().unwrap();
+        ((r.x0 + r.x1) / 2.0, (r.y0 + r.y1) / 2.0)
+    };
+    for e in [Element::Title, Element::XAxis, Element::YAxis, Element::Panel, Element::Legend] {
+        let (x, y) = center(e);
+        assert_eq!(layout.hit(x, y), Some(e), "{e:?}");
+    }
+    assert_eq!(layout.hit(spec.width / 2.0, spec.height - 5.0), Some(Element::XAxis));
+}

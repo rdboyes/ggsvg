@@ -13,6 +13,28 @@ pub struct Aes {
     pub size: Option<String>,
 }
 
+impl Aes {
+    pub fn get(&self, channel: Channel) -> Option<&str> {
+        match channel {
+            Channel::X => self.x.as_deref(),
+            Channel::Y => self.y.as_deref(),
+            Channel::Color => self.color.as_deref(),
+            Channel::Alpha => self.alpha.as_deref(),
+            Channel::Size => self.size.as_deref(),
+        }
+    }
+
+    pub fn get_mut(&mut self, channel: Channel) -> &mut Option<String> {
+        match channel {
+            Channel::X => &mut self.x,
+            Channel::Y => &mut self.y,
+            Channel::Color => &mut self.color,
+            Channel::Alpha => &mut self.alpha,
+            Channel::Size => &mut self.size,
+        }
+    }
+}
+
 /// Values used for aesthetics that are not mapped to a column.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Constants {
@@ -34,13 +56,29 @@ impl Default for Constants {
 }
 
 /// A visual channel that a column can be mapped to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Channel {
     X,
     Y,
     Color,
     Alpha,
     Size,
+}
+
+impl Channel {
+    pub const ALL: [Channel; 5] = [Channel::X, Channel::Y, Channel::Color, Channel::Alpha, Channel::Size];
+    /// Channels that are optional extras on top of the position channels.
+    pub const AESTHETICS: [Channel; 3] = [Channel::Color, Channel::Alpha, Channel::Size];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Channel::X => "x",
+            Channel::Y => "y",
+            Channel::Color => "color",
+            Channel::Alpha => "alpha",
+            Channel::Size => "size",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -72,6 +110,15 @@ impl Geom {
             Geom::Line => matches!(channel, X | Y | Color),
             Geom::Histogram => matches!(channel, X | Color),
         }
+    }
+
+    /// Whether a numeric (or text) column can be mapped to `channel` for this geom.
+    pub fn accepts(self, channel: Channel, numeric: bool) -> bool {
+        self.uses(channel)
+            && match channel {
+                Channel::Color => !(numeric && self == Geom::Histogram),
+                _ => numeric,
+            }
     }
 }
 

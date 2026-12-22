@@ -1,4 +1,9 @@
 mod app;
+mod canvas;
+mod inspector;
+mod pills;
+mod sidebar;
+mod widgets;
 mod preview;
 
 fn main() -> eframe::Result {

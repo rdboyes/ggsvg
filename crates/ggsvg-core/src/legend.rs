@@ -144,8 +144,8 @@ pub fn right_width(r: &Resolved, theme: &Theme) -> f64 {
     if w == 0.0 { 0.0 } else { w + 24.0 }
 }
 
-/// Legends stacked in a column whose left edge is `left`.
-pub fn draw_right(svg: &mut Svg, r: &Resolved, theme: &Theme, geom: Geom, left: f64, top: f64) {
+/// Legends stacked in a column whose left edge is `left`. Returns the height used.
+pub fn draw_right(svg: &mut Svg, r: &Resolved, theme: &Theme, geom: Geom, left: f64, top: f64) -> f64 {
     let fs = theme.font_size;
     let st = style(theme);
     let x = left + 16.0;
@@ -180,6 +180,7 @@ pub fn draw_right(svg: &mut Svg, r: &Resolved, theme: &Theme, geom: Geom, left: 
         y += GAP;
     }
     svg.close("g");
+    y - top
 }
 
 /// Legends in rows starting at (`left`, `top`), wrapping at `right`. Returns the height used.

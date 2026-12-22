@@ -2,7 +2,7 @@ use crate::scale::{self, LinearScale};
 use crate::svg::{Svg, esc, n};
 use crate::geom::{self, histogram::Hist};
 use crate::mapping;
-use crate::{DataFrame, Geom, LegendPosition, PlotSpec, Result, Theme, legend};
+use crate::{DataFrame, Element, Geom, Layout, LegendPosition, PlotSpec, Rect, Result, Theme, legend};
 
 /// Shared state handed to geoms while drawing.
 pub struct Ctx<'a> {
@@ -25,6 +25,11 @@ const TICK_TARGET_X: usize = 6;
 const TICK_TARGET_Y: usize = 5;
 
 pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
+    render_with_layout(spec, df).map(|(svg, _)| svg)
+}
+
+/// Renders, also returning where each chart element was drawn.
+pub fn render_with_layout(spec: &PlotSpec, df: &DataFrame) -> Result<(String, Layout)> {
     let theme = &spec.theme;
     let resolved = mapping::resolve(spec, df)?;
     let rows = &resolved.rows;
@@ -66,10 +71,11 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
         bottom: spec.height - (16.0 + fs * 1.4 + fs + 10.0),
     };
     let legend_top = panel.top;
+    let mut legend_h = 0.0;
     if theme.legend == LegendPosition::Top {
-        let h = legend::top_height(&resolved, theme, spec.geom, panel.left, spec.width - 20.0);
-        if h > 0.0 {
-            panel.top += h + 6.0;
+        legend_h = legend::top_height(&resolved, theme, spec.geom, panel.left, spec.width - 20.0);
+        if legend_h > 0.0 {
+            panel.top += legend_h + 6.0;
         }
     }
 
@@ -103,15 +109,31 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     let x_label = spec.x_label.as_deref().unwrap_or(x_name);
     let y_label = spec.y_label.as_deref().unwrap_or(y_name);
     draw_axis_titles(&mut ctx, panel, spec, x_label, y_label);
-    match theme.legend {
+    let legend_rect = match theme.legend {
         LegendPosition::Right => {
-            legend::draw_right(&mut ctx.svg, &resolved, theme, spec.geom, panel.right + right_labels_w, panel.top)
+            let left = panel.right + right_labels_w;
+            let h = legend::draw_right(&mut ctx.svg, &resolved, theme, spec.geom, left, panel.top);
+            (h > 0.0).then(|| Rect::new(left, panel.top, spec.width, panel.top + h))
         }
         LegendPosition::Top => {
             legend::draw_top(&mut ctx.svg, &resolved, theme, spec.geom, panel.left, legend_top, spec.width - 20.0);
+            (legend_h > 0.0).then(|| Rect::new(panel.left, legend_top, spec.width - 20.0, legend_top + legend_h))
         }
+    };
+
+    let mut regions = Vec::new();
+    if let Some(r) = legend_rect {
+        regions.push((Element::Legend, r));
     }
-    Ok(ctx.svg.finish())
+    // The strip above the panel (or above a top legend) is the title's, even when the title is empty.
+    regions.push((Element::Title, Rect::new(0.0, 0.0, spec.width, legend_top.max(28.0).min(panel.top))));
+    regions.push((Element::XAxis, Rect::new(panel.left, panel.bottom, panel.right, spec.height)));
+    regions.push((Element::YAxis, Rect::new(0.0, panel.top, panel.left, panel.bottom)));
+    if theme.y_axis_right {
+        regions.push((Element::YAxis, Rect::new(panel.right, panel.top, panel.right + right_labels_w, panel.bottom)));
+    }
+    regions.push((Element::Panel, Rect::new(panel.left, panel.top, panel.right, panel.bottom)));
+    Ok((ctx.svg.finish(), Layout { regions }))
 }
 
 /// Panel background and gridlines.

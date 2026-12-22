@@ -6,7 +6,16 @@ A desktop GUI for making SVG charts from CSV files, built on a small grammar-of-
 cargo run -p ggsvg-app [-- path/to/data.csv]
 ```
 
-Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, choose a chart, then **File → Export SVG** (Ctrl+S).
+Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, then **File → Export SVG** (Ctrl+S) when done.
+
+## Using it
+
+- **Column pills** across the top show every column in the file: `#` for numeric, `Aa` for text. A pill is grey until it's used, then highlighted with badges for what it's mapped to.
+  - Drag a pill onto the **x or y axis** to plot it.
+  - Drag a pill over the **plot area**. Boxes for color, alpha and size fade in; drop on one to map the column to it. Boxes the column can't be used for are dimmed.
+  - Right-click a pill to assign or unassign it without dragging.
+- **Click any part of the chart** (title, an axis, the plot area or the legend) to edit its options in the right sidebar.
+- The **left sidebar** holds options for the whole chart: chart type, theme, canvas size, and a data preview.
 
 ## Features
 
@@ -20,7 +29,7 @@ Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, choos
 
 | Crate | What |
 |---|---|
-| `crates/ggsvg-core` | `render(&PlotSpec, &DataFrame) -> String`. CSV loading, scales, geoms, legends, themes. No GUI dependencies. |
+| `crates/ggsvg-core` | `render(&PlotSpec, &DataFrame) -> String`. CSV loading, scales, geoms, legends, themes. No GUI dependencies. `render_with_layout` also returns where each chart element was drawn, for hit-testing. |
 | `crates/ggsvg-app` | eframe/egui GUI. The preview is rasterized with resvg. |
 
 Example data lives in `examples/data/`.

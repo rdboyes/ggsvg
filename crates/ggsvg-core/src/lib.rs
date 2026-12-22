@@ -3,6 +3,7 @@
 pub mod color;
 pub mod data;
 pub mod geom;
+pub mod layout;
 mod legend;
 mod mapping;
 mod render;
@@ -12,7 +13,8 @@ mod svg;
 pub mod theme;
 
 pub use data::{Column, ColumnData, DataFrame};
-pub use render::render;
+pub use layout::{Element, Layout, Rect};
+pub use render::{render, render_with_layout};
 pub use spec::{Aes, Channel, Constants, Geom, PlotSpec};
 pub use theme::{LegendPosition, Theme};
 

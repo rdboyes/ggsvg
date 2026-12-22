@@ -32,3 +32,9 @@ fn text_column_on_axis_is_an_error() {
 fn missing_mapping_is_an_error() {
     assert!(render(&PlotSpec::default(), &data("two_col.csv")).is_err());
 }
+
+#[test]
+fn scatter_chosen_columns_of_three() {
+    let spec = PlotSpec { aes: aes("time_s", "pressure_kpa"), x_label: Some("Time (s)".into()), ..PlotSpec::default() };
+    check("scatter_chosen_columns_of_three", &spec, &data("three_col.csv"));
+}

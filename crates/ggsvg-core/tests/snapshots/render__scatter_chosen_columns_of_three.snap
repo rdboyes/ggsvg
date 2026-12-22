@@ -1,0 +1,100 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="62.4" y="16" width="557.6" height="369.2" fill="#ffffff"/>
+<g class="grid">
+<line x1="83.05" y1="16" x2="83.05" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="188.42" y1="16" x2="188.42" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="293.79" y1="16" x2="293.79" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="399.15" y1="16" x2="399.15" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="504.52" y1="16" x2="504.52" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="609.88" y1="16" x2="609.88" y2="385.2" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="62.4" y1="322.08" x2="620" y2="322.08" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="62.4" y1="236.83" x2="620" y2="236.83" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="62.4" y1="151.58" x2="620" y2="151.58" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="62.4" y1="66.33" x2="620" y2="66.33" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<line x1="62.4" y1="385.2" x2="620" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="62.4" y1="16" x2="62.4" y2="385.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="83.05" y1="385.2" x2="83.05" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="188.42" y1="385.2" x2="188.42" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="293.79" y1="385.2" x2="293.79" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="399.15" y1="385.2" x2="399.15" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="504.52" y1="385.2" x2="504.52" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="609.88" y1="385.2" x2="609.88" y2="389.2" stroke="#8a8a85" stroke-width="1"/>
+<line x1="58.4" y1="322.08" x2="62.4" y2="322.08" stroke="#8a8a85" stroke-width="1"/>
+<line x1="58.4" y1="236.83" x2="62.4" y2="236.83" stroke="#8a8a85" stroke-width="1"/>
+<line x1="58.4" y1="151.58" x2="62.4" y2="151.58" stroke="#8a8a85" stroke-width="1"/>
+<line x1="58.4" y1="66.33" x2="62.4" y2="66.33" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="83.05" y="403.2" font-size="12" fill="#5f5f5a">0</text>
+<text x="188.42" y="403.2" font-size="12" fill="#5f5f5a">5</text>
+<text x="293.79" y="403.2" font-size="12" fill="#5f5f5a">10</text>
+<text x="399.15" y="403.2" font-size="12" fill="#5f5f5a">15</text>
+<text x="504.52" y="403.2" font-size="12" fill="#5f5f5a">20</text>
+<text x="609.88" y="403.2" font-size="12" fill="#5f5f5a">25</text>
+</g>
+<g class="axis-y" text-anchor="end">
+<text x="55.4" y="326.28" font-size="12" fill="#5f5f5a">98</text>
+<text x="55.4" y="241.03" font-size="12" fill="#5f5f5a">99</text>
+<text x="55.4" y="155.78" font-size="12" fill="#5f5f5a">100</text>
+<text x="55.4" y="70.53" font-size="12" fill="#5f5f5a">101</text>
+</g>
+<g class="geom-point">
+<circle cx="83.05" cy="29.67" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="93.59" cy="32.23" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="104.13" cy="50.99" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="114.66" cy="50.13" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="125.2" cy="61.22" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="135.74" cy="72.3" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="146.27" cy="69.74" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="156.81" cy="79.97" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="167.35" cy="97.87" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="177.88" cy="82.53" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="188.42" cy="97.87" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="198.96" cy="154.99" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="209.49" cy="113.22" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="220.03" cy="120.04" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="230.57" cy="119.19" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="241.1" cy="145.61" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="251.64" cy="137.09" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="262.18" cy="150.73" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="272.71" cy="156.7" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="283.25" cy="170.34" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="293.79" cy="188.24" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="304.32" cy="158.4" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="314.86" cy="155.84" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="325.4" cy="194.21" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="335.93" cy="183.98" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="346.47" cy="246.21" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="357" cy="231.72" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="367.54" cy="238.54" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="378.08" cy="199.32" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="388.61" cy="223.19" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="399.15" cy="230.01" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="409.69" cy="212.96" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="420.22" cy="250.47" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="430.76" cy="270.93" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="441.3" cy="262.41" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="451.83" cy="252.18" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="462.37" cy="259.85" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="472.91" cy="303.33" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="483.44" cy="299.92" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="493.98" cy="315.26" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="504.52" cy="283.72" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="515.05" cy="318.67" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="525.59" cy="328.9" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="536.13" cy="288.83" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="546.66" cy="295.65" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="557.2" cy="331.46" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="567.74" cy="311" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="578.27" cy="351.92" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="588.81" cy="340.84" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+<circle cx="599.35" cy="371.53" r="3.5" fill="#2f6fb0" fill-opacity="0.8"/>
+</g>
+<text x="341.2" y="426" font-size="12.6" fill="#1f1f1c" text-anchor="middle">Time (s)</text>
+<text x="28" y="200.6" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28 200.6)">pressure_kpa</text>
+</svg>

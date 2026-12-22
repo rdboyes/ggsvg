@@ -93,11 +93,27 @@ impl App {
     }
 
     fn controls(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Plot");
-        egui::Grid::new("controls").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
+        let numeric: Vec<String> = self.df.iter().flat_map(|df| df.numeric_column_names()).map(str::to_owned).collect();
+
+        ui.heading("Mapping");
+        egui::Grid::new("mapping").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
+            column_combo(ui, "x", &mut self.spec.aes.x, &numeric);
+            column_combo(ui, "y", &mut self.spec.aes.y, &numeric);
+        });
+
+        ui.add_space(8.0);
+        ui.heading("Labels");
+        egui::Grid::new("labels").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
             ui.label("Title");
             ui.text_edit_singleline(&mut self.spec.title);
             ui.end_row();
+            label_override(ui, "x label", &mut self.spec.x_label, self.spec.aes.x.as_deref());
+            label_override(ui, "y label", &mut self.spec.y_label, self.spec.aes.y.as_deref());
+        });
+
+        ui.add_space(8.0);
+        ui.heading("Canvas");
+        egui::Grid::new("canvas").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
             ui.label("Width");
             ui.add(egui::DragValue::new(&mut self.spec.width).range(200.0..=3000.0).suffix(" px"));
             ui.end_row();
@@ -105,13 +121,16 @@ impl App {
             ui.add(egui::DragValue::new(&mut self.spec.height).range(150.0..=3000.0).suffix(" px"));
             ui.end_row();
         });
+
+        if let Some(df) = &self.df {
+            ui.add_space(8.0);
+            egui::CollapsingHeader::new(format!("Data ({} rows)", df.nrows())).show(ui, |ui| data_table(ui, df));
+        }
     }
 
-    fn preview(&mut self, ui: &mut egui::Ui) {
-        let avail = ui.available_size();
+    fn preview(&mut self, ui: &mut egui::Ui, fit: f32) {
         match (&self.svg, &self.texture) {
             (Ok(_), Some(tex)) => {
-                let fit = (avail.x / self.spec.width as f32).min(avail.y / self.spec.height as f32).min(1.0);
                 let size = egui::vec2(self.spec.width as f32, self.spec.height as f32) * fit;
                 ui.centered_and_justified(|ui| ui.add(egui::Image::new(tex).fit_to_exact_size(size)));
             }
@@ -167,9 +186,61 @@ impl eframe::App for App {
             egui::ScrollArea::vertical().show(ui, |ui| self.controls(ui));
         });
 
-        // Rasterize at screen resolution, never larger than needed to fill the panel.
-        let scale = ctx.pixels_per_point();
-        self.refresh(&ctx, scale);
-        egui::CentralPanel::default_margins().show(ui, |ui| self.preview(ui));
+        egui::CentralPanel::default_margins().show(ui, |ui| {
+            // Rasterize at the size the preview is shown at, in physical pixels.
+            let avail = ui.available_size();
+            let fit = (avail.x / self.spec.width as f32).min(avail.y / self.spec.height as f32).min(1.0);
+            let scale = ((fit * ctx.pixels_per_point()) * 20.0).round() / 20.0;
+            self.refresh(&ctx, scale.max(0.05));
+            self.preview(ui, fit);
+        });
+    }
+}
+
+/// A row with a ComboBox choosing one of `columns` (or none).
+fn column_combo(ui: &mut egui::Ui, label: &str, value: &mut Option<String>, columns: &[String]) {
+    ui.label(label);
+    egui::ComboBox::from_id_salt(label)
+        .selected_text(value.as_deref().unwrap_or("—"))
+        .width(160.0)
+        .show_ui(ui, |ui| {
+            ui.selectable_value(value, None, "—");
+            for c in columns {
+                ui.selectable_value(value, Some(c.clone()), c);
+            }
+        });
+    ui.end_row();
+}
+
+/// A text field whose empty state means "use the column name", shown as the hint.
+fn label_override(ui: &mut egui::Ui, label: &str, value: &mut Option<String>, default: Option<&str>) {
+    ui.label(label);
+    let mut text = value.clone().unwrap_or_default();
+    let edit = egui::TextEdit::singleline(&mut text).hint_text(default.unwrap_or(""));
+    if ui.add(edit).changed() {
+        *value = (!text.is_empty()).then_some(text);
+    }
+    ui.end_row();
+}
+
+const PREVIEW_ROWS: usize = 20;
+
+fn data_table(ui: &mut egui::Ui, df: &DataFrame) {
+    egui::ScrollArea::horizontal().show(ui, |ui| {
+        egui::Grid::new("data").striped(true).show(ui, |ui| {
+            for c in &df.columns {
+                ui.strong(&c.name).on_hover_text(if c.is_numeric() { "numeric" } else { "text" });
+            }
+            ui.end_row();
+            for i in 0..df.nrows().min(PREVIEW_ROWS) {
+                for c in &df.columns {
+                    ui.label(c.cell(i));
+                }
+                ui.end_row();
+            }
+        });
+    });
+    if df.nrows() > PREVIEW_ROWS {
+        ui.weak(format!("… {} more rows", df.nrows() - PREVIEW_ROWS));
     }
 }

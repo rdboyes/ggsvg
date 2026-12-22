@@ -18,6 +18,8 @@ pub struct App {
     pub(crate) texture: Option<egui::TextureHandle>,
     /// The chart element whose options the right-hand inspector shows.
     pub(crate) selected: Option<Element>,
+    /// The layer the inspector edits when the plot area is selected.
+    pub(crate) layer: usize,
     /// Spec + scale the texture was last rasterized for.
     rendered_for: Option<(PlotSpec, f32)>,
     rasterizer: Rasterizer,
@@ -57,6 +59,7 @@ impl App {
             layout: Layout::default(),
             texture: None,
             selected: None,
+            layer: 0,
             rendered_for: None,
             rasterizer: Rasterizer::new(),
             status: String::new(),
@@ -73,6 +76,10 @@ impl App {
             Ok(df) => {
                 // Columns are assigned by the user (by dragging pills); none from the previous file apply.
                 self.spec.aes = ggsvg_core::Aes::default();
+                self.spec.facet = ggsvg_core::Facet::None;
+                for l in &mut self.spec.layers {
+                    l.aes = Default::default();
+                }
                 self.status = format!("Loaded {} ({} rows, {} columns)", path.display(), df.nrows(), df.columns.len());
                 self.df = Some(df);
                 self.path = Some(path.to_owned());

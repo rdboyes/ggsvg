@@ -40,7 +40,29 @@ pub struct Theme {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LegendPosition {
     Right,
+    Left,
     Top,
+    Bottom,
+    None,
+}
+
+impl LegendPosition {
+    pub const ALL: [LegendPosition; 5] =
+        [LegendPosition::Right, LegendPosition::Left, LegendPosition::Top, LegendPosition::Bottom, LegendPosition::None];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LegendPosition::Right => "right",
+            LegendPosition::Left => "left",
+            LegendPosition::Top => "top",
+            LegendPosition::Bottom => "bottom",
+            LegendPosition::None => "none",
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        matches!(self, LegendPosition::Right | LegendPosition::Left)
+    }
 }
 
 fn strings(v: &[&str]) -> Vec<String> {

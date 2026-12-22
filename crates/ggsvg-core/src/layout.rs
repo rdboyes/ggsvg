@@ -4,11 +4,15 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Element {
     Title,
+    Subtitle,
+    Caption,
     XAxis,
     YAxis,
     /// The plotting area: marks and their aesthetics.
     Panel,
     Legend,
+    /// A facet strip label.
+    Strip,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -39,6 +43,11 @@ impl Layout {
     /// The element under (`x`, `y`), if any.
     pub fn hit(&self, x: f64, y: f64) -> Option<Element> {
         self.regions.iter().find(|(_, r)| r.contains(x, y)).map(|(e, _)| *e)
+    }
+
+    /// The smallest rectangle covering every region of `element`.
+    pub fn bounds(&self, element: Element) -> Option<Rect> {
+        self.rects(element).reduce(|a, b| Rect::new(a.x0.min(b.x0), a.y0.min(b.y0), a.x1.max(b.x1), a.y1.max(b.y1)))
     }
 
     pub fn rects(&self, element: Element) -> impl Iterator<Item = Rect> + '_ {

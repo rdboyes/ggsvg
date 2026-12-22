@@ -33,11 +33,6 @@ impl Svg {
         Self { buf }
     }
 
-    /// A builder with no `<svg>` wrapper, for measuring or composing parts.
-    pub fn fragment() -> Self {
-        Self { buf: String::new() }
-    }
-
     pub fn raw(&mut self, s: &str) {
         self.buf.push_str(s);
         self.buf.push('\n');
@@ -70,6 +65,15 @@ impl Svg {
     pub fn polyline(&mut self, pts: &[(f64, f64)], attrs: &str) {
         let points: Vec<String> = pts.iter().map(|(x, y)| format!("{},{}", n(*x), n(*y))).collect();
         self.raw(&format!(r#"<polyline points="{}" fill="none" {attrs}/>"#, points.join(" ")));
+    }
+
+    pub fn polygon(&mut self, pts: &[(f64, f64)], attrs: &str) {
+        let points: Vec<String> = pts.iter().map(|(x, y)| format!("{},{}", n(*x), n(*y))).collect();
+        self.raw(&format!(r#"<polygon points="{}" {attrs}/>"#, points.join(" ")));
+    }
+
+    pub fn path(&mut self, d: &str, attrs: &str) {
+        self.raw(&format!(r#"<path d="{d}" {attrs}/>"#));
     }
 
     pub fn text(&mut self, x: f64, y: f64, s: &str, attrs: &str) {

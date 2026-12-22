@@ -1,0 +1,126 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="68.2" y="16" width="536.6" height="117.13" fill="#ffffff"/>
+<g class="grid">
+<line x1="73.08" y1="16" x2="73.08" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="170.64" y1="16" x2="170.64" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="268.21" y1="16" x2="268.21" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="365.77" y1="16" x2="365.77" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="463.33" y1="16" x2="463.33" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="560.9" y1="16" x2="560.9" y2="133.13" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="132.64" x2="604.8" y2="132.64" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="112.51" x2="604.8" y2="112.51" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="92.38" x2="604.8" y2="92.38" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="72.25" x2="604.8" y2="72.25" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="52.12" x2="604.8" y2="52.12" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="31.99" x2="604.8" y2="31.99" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-0"><rect x="68.2" y="16" width="536.6" height="117.13"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-0)">
+<polyline points="92.59,127.81 112.1,109.09 131.62,116.74 151.13,101.24 170.64,100.63 190.15,100.23 209.67,73.66 229.18,68.02 248.69,65.01 268.21,52.52 287.72,35.41 307.23,32.19 326.74,21.32 346.26,29.58 365.77,30.38 385.28,31.99 404.79,44.47 424.31,58.97 443.82,75.07 463.33,74.26 482.85,72.86 502.36,73.06 521.87,68.63 541.38,81.11 560.9,78.49 580.41,71.85" fill="none" stroke="#2f6fb0" stroke-width="1.42" stroke-linejoin="round"/>
+</g>
+<rect x="68.2" y="141.13" width="536.6" height="117.13" fill="#ffffff"/>
+<g class="grid">
+<line x1="73.08" y1="141.13" x2="73.08" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="170.64" y1="141.13" x2="170.64" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="268.21" y1="141.13" x2="268.21" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="365.77" y1="141.13" x2="365.77" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="463.33" y1="141.13" x2="463.33" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="560.9" y1="141.13" x2="560.9" y2="258.27" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="244.49" x2="604.8" y2="244.49" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="216.32" x2="604.8" y2="216.32" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="188.15" x2="604.8" y2="188.15" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="159.98" x2="604.8" y2="159.98" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-1"><rect x="68.2" y="141.13" width="536.6" height="117.13"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-1)">
+<polyline points="92.59,168.15 112.1,175.19 131.62,174.63 151.13,201.39 170.64,202.52 190.15,232.38 209.67,249 229.18,223.08 248.69,252.94 268.21,232.1 287.72,219.14 307.23,217.17 326.74,201.95 346.26,185.9 365.77,160.82 385.28,157.44 404.79,159.98 424.31,163.08 443.82,172.37 463.33,165.9 482.85,171.81 502.36,146.46 521.87,170.68 541.38,181.67 560.9,190.69 580.41,218.57" fill="none" stroke="#2f6fb0" stroke-width="1.42" stroke-linejoin="round"/>
+</g>
+<rect x="68.2" y="266.27" width="536.6" height="117.13" fill="#ffffff"/>
+<g class="grid">
+<line x1="73.08" y1="266.27" x2="73.08" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="170.64" y1="266.27" x2="170.64" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="268.21" y1="266.27" x2="268.21" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="365.77" y1="266.27" x2="365.77" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="463.33" y1="266.27" x2="463.33" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="560.9" y1="266.27" x2="560.9" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="373.37" x2="604.8" y2="373.37" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="351.99" x2="604.8" y2="351.99" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="330.61" x2="604.8" y2="330.61" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="309.22" x2="604.8" y2="309.22" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="287.84" x2="604.8" y2="287.84" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="68.2" y1="266.46" x2="604.8" y2="266.46" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-2"><rect x="68.2" y="266.27" width="536.6" height="117.13"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-2)">
+<polyline points="92.59,280.14 112.1,340.01 131.62,345.57 151.13,357.55 170.64,313.5 190.15,362.68 209.67,333.17 229.18,350.28 248.69,352.84 268.21,368.24 287.72,349.85 307.23,377.65 326.74,377.65 346.26,366.96 365.77,318.2 385.28,378.08 404.79,337.45 424.31,311.36 443.82,322.05 463.33,312.22 482.85,322.48 502.36,278.86 521.87,271.59 541.38,275.44 560.9,279.72 580.41,283.14" fill="none" stroke="#2f6fb0" stroke-width="1.42" stroke-linejoin="round"/>
+</g>
+<line x1="68.2" y1="16" x2="68.2" y2="133.13" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="132.64" x2="68.2" y2="132.64" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="112.51" x2="68.2" y2="112.51" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="92.38" x2="68.2" y2="92.38" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="72.25" x2="68.2" y2="72.25" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="52.12" x2="68.2" y2="52.12" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="31.99" x2="68.2" y2="31.99" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="61.2" y="136.84" font-size="12" fill="#5f5f5a">120</text>
+<text x="61.2" y="116.71" font-size="12" fill="#5f5f5a">130</text>
+<text x="61.2" y="96.58" font-size="12" fill="#5f5f5a">140</text>
+<text x="61.2" y="76.45" font-size="12" fill="#5f5f5a">150</text>
+<text x="61.2" y="56.32" font-size="12" fill="#5f5f5a">160</text>
+<text x="61.2" y="36.19" font-size="12" fill="#5f5f5a">170</text>
+</g>
+<rect x="604.8" y="16" width="19.2" height="117.13" fill="#d9d9d6"/>
+<text x="618.24" y="74.57" font-size="10.8" fill="#1f1f1c" text-anchor="middle" transform="rotate(90 618.24 74.57)">North</text>
+<line x1="68.2" y1="141.13" x2="68.2" y2="258.27" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="244.49" x2="68.2" y2="244.49" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="216.32" x2="68.2" y2="216.32" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="188.15" x2="68.2" y2="188.15" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="159.98" x2="68.2" y2="159.98" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="61.2" y="248.69" font-size="12" fill="#5f5f5a">70</text>
+<text x="61.2" y="220.52" font-size="12" fill="#5f5f5a">80</text>
+<text x="61.2" y="192.35" font-size="12" fill="#5f5f5a">90</text>
+<text x="61.2" y="164.18" font-size="12" fill="#5f5f5a">100</text>
+</g>
+<rect x="604.8" y="141.13" width="19.2" height="117.13" fill="#d9d9d6"/>
+<text x="618.24" y="199.7" font-size="10.8" fill="#1f1f1c" text-anchor="middle" transform="rotate(90 618.24 199.7)">South</text>
+<line x1="68.2" y1="383.4" x2="604.8" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="73.08" y1="383.4" x2="73.08" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="170.64" y1="383.4" x2="170.64" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="268.21" y1="383.4" x2="268.21" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="365.77" y1="383.4" x2="365.77" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="463.33" y1="383.4" x2="463.33" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="560.9" y1="383.4" x2="560.9" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="73.08" y="401.4" font-size="12" fill="#5f5f5a">0</text>
+<text x="170.64" y="401.4" font-size="12" fill="#5f5f5a">5</text>
+<text x="268.21" y="401.4" font-size="12" fill="#5f5f5a">10</text>
+<text x="365.77" y="401.4" font-size="12" fill="#5f5f5a">15</text>
+<text x="463.33" y="401.4" font-size="12" fill="#5f5f5a">20</text>
+<text x="560.9" y="401.4" font-size="12" fill="#5f5f5a">25</text>
+</g>
+<line x1="68.2" y1="266.27" x2="68.2" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="373.37" x2="68.2" y2="373.37" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="351.99" x2="68.2" y2="351.99" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="330.61" x2="68.2" y2="330.61" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="309.22" x2="68.2" y2="309.22" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="287.84" x2="68.2" y2="287.84" stroke="#8a8a85" stroke-width="1"/>
+<line x1="64.2" y1="266.46" x2="68.2" y2="266.46" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="61.2" y="377.57" font-size="12" fill="#5f5f5a">140</text>
+<text x="61.2" y="356.19" font-size="12" fill="#5f5f5a">145</text>
+<text x="61.2" y="334.81" font-size="12" fill="#5f5f5a">150</text>
+<text x="61.2" y="313.42" font-size="12" fill="#5f5f5a">155</text>
+<text x="61.2" y="292.04" font-size="12" fill="#5f5f5a">160</text>
+<text x="61.2" y="270.66" font-size="12" fill="#5f5f5a">165</text>
+</g>
+<rect x="604.8" y="266.27" width="19.2" height="117.13" fill="#d9d9d6"/>
+<text x="618.24" y="324.83" font-size="10.8" fill="#1f1f1c" text-anchor="middle" transform="rotate(90 618.24 324.83)">West</text>
+<text x="336.5" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">week</text>
+<text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">sales</text>
+</svg>

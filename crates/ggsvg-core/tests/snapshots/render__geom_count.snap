@@ -1,0 +1,52 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="111.4" y="16" width="458.86" height="367.4" fill="#ffffff"/>
+<g class="grid">
+<line x1="197.44" y1="16" x2="197.44" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="340.83" y1="16" x2="340.83" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="484.23" y1="16" x2="484.23" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="314.51" x2="570.26" y2="314.51" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="199.7" x2="570.26" y2="199.7" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="84.89" x2="570.26" y2="84.89" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-0"><rect x="111.4" y="16" width="458.86" height="367.4"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-0)">
+<circle cx="197.44" cy="314.51" r="6.92" fill="#2f6fb0"/>
+<circle cx="340.83" cy="199.7" r="6.92" fill="#2f6fb0"/>
+<circle cx="484.23" cy="84.89" r="6.92" fill="#2f6fb0"/>
+</g>
+<line x1="111.4" y1="383.4" x2="570.26" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="197.44" y1="383.4" x2="197.44" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="340.83" y1="383.4" x2="340.83" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="484.23" y1="383.4" x2="484.23" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="197.44" y="401.4" font-size="12" fill="#5f5f5a">Adelie</text>
+<text x="340.83" y="401.4" font-size="12" fill="#5f5f5a">Chinstrap</text>
+<text x="484.23" y="401.4" font-size="12" fill="#5f5f5a">Gentoo</text>
+</g>
+<line x1="111.4" y1="16" x2="111.4" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="314.51" x2="111.4" y2="314.51" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="199.7" x2="111.4" y2="199.7" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="84.89" x2="111.4" y2="84.89" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="104.4" y="318.71" font-size="12" fill="#5f5f5a">Adelie</text>
+<text x="104.4" y="203.9" font-size="12" fill="#5f5f5a">Chinstrap</text>
+<text x="104.4" y="89.09" font-size="12" fill="#5f5f5a">Gentoo</text>
+</g>
+<text x="340.83" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">species</text>
+<text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">species</text>
+<text x="584.26" y="170.93" font-size="12" fill="#1f1f1c">n</text>
+<rect x="584.26" y="178.13" width="20.78" height="20.78" fill="#ffffff"/>
+<circle cx="594.65" cy="188.52" r="4.8" fill="#2f6fb0"/>
+<text x="610.04" y="192.3" font-size="10.8" fill="#5f5f5a">28</text>
+<rect x="584.26" y="198.91" width="20.78" height="20.78" fill="#ffffff"/>
+<circle cx="594.65" cy="209.3" r="6.92" fill="#2f6fb0"/>
+<text x="610.04" y="213.08" font-size="10.8" fill="#5f5f5a">30</text>
+<rect x="584.26" y="219.69" width="20.78" height="20.78" fill="#ffffff"/>
+<circle cx="594.65" cy="230.08" r="8.39" fill="#2f6fb0"/>
+<text x="610.04" y="233.86" font-size="10.8" fill="#5f5f5a">32</text>
+</svg>

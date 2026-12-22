@@ -1,0 +1,61 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="75.4" y="16" width="548.6" height="367.4" fill="#ffffff"/>
+<g class="grid">
+<line x1="178.26" y1="16" x2="178.26" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="349.7" y1="16" x2="349.7" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="521.14" y1="16" x2="521.14" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="338.84" x2="624" y2="338.84" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="281.74" x2="624" y2="281.74" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="224.65" x2="624" y2="224.65" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="167.56" x2="624" y2="167.56" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="110.46" x2="624" y2="110.46" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="75.4" y1="53.37" x2="624" y2="53.37" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-0"><rect x="75.4" y="16" width="548.6" height="367.4"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-0)">
+<polyline points="178.26,223.88 178.26,185.37" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polyline points="178.26,286.2 178.26,366.7" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polygon points="108.83,286.2 108.83,223.88 247.69,223.88 247.69,286.2" fill="#ffffff" stroke="#1f1f1c" stroke-width="1.42"/>
+<polyline points="108.83,249.83 247.69,249.83" fill="none" stroke="#1f1f1c" stroke-width="2.85" stroke-linejoin="round"/>
+<polyline points="349.7,227.76 349.7,158.65" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polyline points="349.7,281 349.7,344.32" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polygon points="280.27,281 280.27,227.76 419.13,227.76 419.13,281" fill="#ffffff" stroke="#1f1f1c" stroke-width="1.42"/>
+<polyline points="280.27,250.51 419.13,250.51" fill="none" stroke="#1f1f1c" stroke-width="2.85" stroke-linejoin="round"/>
+<polyline points="521.14,90.42 521.14,32.7" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polyline points="521.14,134.56 521.14,193.13" fill="none" stroke="#1f1f1c" stroke-width="1.42" stroke-linejoin="round"/>
+<polygon points="451.71,134.56 451.71,90.42 590.57,90.42 590.57,134.56" fill="#ffffff" stroke="#1f1f1c" stroke-width="1.42"/>
+<polyline points="451.71,106.69 590.57,106.69" fill="none" stroke="#1f1f1c" stroke-width="2.85" stroke-linejoin="round"/>
+<circle cx="521.14" cy="225.68" r="2.61" fill="#1f1f1c"/>
+</g>
+<line x1="75.4" y1="383.4" x2="624" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="178.26" y1="383.4" x2="178.26" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="349.7" y1="383.4" x2="349.7" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="521.14" y1="383.4" x2="521.14" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="178.26" y="401.4" font-size="12" fill="#5f5f5a">Adelie</text>
+<text x="349.7" y="401.4" font-size="12" fill="#5f5f5a">Chinstrap</text>
+<text x="521.14" y="401.4" font-size="12" fill="#5f5f5a">Gentoo</text>
+</g>
+<line x1="75.4" y1="16" x2="75.4" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="338.84" x2="75.4" y2="338.84" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="281.74" x2="75.4" y2="281.74" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="224.65" x2="75.4" y2="224.65" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="167.56" x2="75.4" y2="167.56" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="110.46" x2="75.4" y2="110.46" stroke="#8a8a85" stroke-width="1"/>
+<line x1="71.4" y1="53.37" x2="75.4" y2="53.37" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="68.4" y="343.04" font-size="12" fill="#5f5f5a">3000</text>
+<text x="68.4" y="285.94" font-size="12" fill="#5f5f5a">3500</text>
+<text x="68.4" y="228.85" font-size="12" fill="#5f5f5a">4000</text>
+<text x="68.4" y="171.76" font-size="12" fill="#5f5f5a">4500</text>
+<text x="68.4" y="114.66" font-size="12" fill="#5f5f5a">5000</text>
+<text x="68.4" y="57.57" font-size="12" fill="#5f5f5a">5500</text>
+</g>
+<text x="349.7" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">species</text>
+<text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">body_mass_g</text>
+</svg>

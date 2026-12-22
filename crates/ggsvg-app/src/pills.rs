@@ -1,9 +1,10 @@
 //! The row of column "pills" above the chart. Pills are dragged onto the chart to map columns.
 
 use eframe::egui;
-use ggsvg_core::Channel;
+use ggsvg_core::{Channel, Facet};
 
 use crate::app::App;
+use crate::canvas::{Slot, assign};
 
 /// Drag-and-drop payload: a column being dragged from the pill bar.
 #[derive(Debug, Clone)]
@@ -17,17 +18,22 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
         ui.weak("Open a CSV file to see its columns here.");
         return;
     };
-    let geom = app.spec.geom;
+    let spec = &app.spec;
     let columns: Vec<(String, bool)> = df.columns.iter().map(|c| (c.name.clone(), c.is_numeric())).collect();
-    let mut changes: Vec<(Channel, Option<String>)> = Vec::new();
+    let mut assigns: Vec<(Slot, String)> = Vec::new();
+    let mut unassign: Option<String> = None;
 
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
         for (name, numeric) in columns {
-            let roles: Vec<Channel> = Channel::ALL
+            let mut roles: Vec<&str> = Channel::ALL
                 .into_iter()
-                .filter(|&c| geom.uses(c) && app.spec.aes.get(c) == Some(name.as_str()))
+                .filter(|&c| spec.uses(c) && spec.aes.get(c) == Some(name.as_str()))
+                .map(|c| c.name())
                 .collect();
+            if spec.facet.columns().contains(&name.as_str()) {
+                roles.push("facet");
+            }
             let id = egui::Id::unique(("pill", &name));
             let payload = ColumnDrag { name: name.clone(), numeric };
             let rect = ui.dnd_drag_source(id, payload, |ui| pill(ui, &name, numeric, &roles)).response.rect;
@@ -35,28 +41,49 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
             // Right-click menu, for assigning without dragging.
             let menu = ui.interact(rect, id.with("menu"), egui::Sense::click());
             menu.on_hover_text_at_pointer("Drag onto the chart, or right-click").context_menu(|ui| {
-                for ch in Channel::ALL.into_iter().filter(|&c| geom.accepts(c, numeric)) {
+                for ch in Channel::ALL.into_iter().filter(|&c| spec.accepts(c, numeric)) {
                     if ui.button(format!("Use as {}", ch.name())).clicked() {
-                        changes.push((ch, Some(name.clone())));
+                        assigns.push((Slot::Channel(ch), name.clone()));
                     }
+                }
+                if ui.button("Facet by").clicked() {
+                    assigns.push((Slot::Facet, name.clone()));
                 }
                 if !roles.is_empty() {
                     ui.separator();
                     if ui.button("Unassign").clicked() {
-                        changes.extend(roles.iter().map(|&r| (r, None)));
+                        unassign = Some(name.clone());
                     }
                 }
             });
         }
     });
 
-    for (ch, value) in changes {
-        *app.spec.aes.get_mut(ch) = value;
+    for (slot, name) in assigns {
+        app.selected = Some(assign(&mut app.spec, slot, name));
+    }
+    if let Some(name) = unassign {
+        for ch in Channel::ALL {
+            if app.spec.aes.get(ch) == Some(name.as_str()) {
+                *app.spec.aes.get_mut(ch) = None;
+            }
+        }
+        app.spec.facet = match std::mem::take(&mut app.spec.facet) {
+            Facet::Wrap { column, .. } if column == name => Facet::None,
+            Facet::Grid { rows, cols, scales } => {
+                let keep = |c: Option<String>| c.filter(|c| *c != name);
+                match (keep(rows), keep(cols)) {
+                    (None, None) => Facet::None,
+                    (rows, cols) => Facet::Grid { rows, cols, scales },
+                }
+            }
+            other => other,
+        };
     }
 }
 
 /// A rounded label: grey when the column is unassigned, highlighted with role badges when it is mapped.
-fn pill(ui: &mut egui::Ui, name: &str, numeric: bool, roles: &[Channel]) {
+fn pill(ui: &mut egui::Ui, name: &str, numeric: bool, roles: &[&str]) {
     let v = ui.visuals();
     let assigned = !roles.is_empty();
     let (fill, fg) = if assigned {
@@ -83,7 +110,7 @@ fn pill(ui: &mut egui::Ui, name: &str, numeric: bool, roles: &[Channel]) {
                         .corner_radius(6.0)
                         .inner_margin(egui::Margin::symmetric(5, 0))
                         .show(ui, |ui| {
-                            ui.add(egui::Label::new(egui::RichText::new(r.name()).small().strong().color(fg)).selectable(false));
+                            ui.add(egui::Label::new(egui::RichText::new(*r).small().strong().color(fg)).selectable(false));
                         });
                 }
             });

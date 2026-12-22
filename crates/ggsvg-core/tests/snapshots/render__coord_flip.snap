@@ -1,0 +1,64 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="111.4" y="16" width="417.28" height="367.4" fill="#ffffff"/>
+<g class="grid">
+<line x1="130.37" y1="16" x2="130.37" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="193.59" y1="16" x2="193.59" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="256.82" y1="16" x2="256.82" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="320.04" y1="16" x2="320.04" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="383.26" y1="16" x2="383.26" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="446.49" y1="16" x2="446.49" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="509.71" y1="16" x2="509.71" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="314.51" x2="528.68" y2="314.51" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="199.7" x2="528.68" y2="199.7" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="111.4" y1="84.89" x2="528.68" y2="84.89" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-0"><rect x="111.4" y="16" width="417.28" height="367.4"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-0)">
+<polygon points="130.37,366.18 509.71,366.18 509.71,262.85 130.37,262.85" fill="#2f6fb0" />
+<polygon points="130.37,251.37 509.71,251.37 509.71,148.03 130.37,148.03" fill="#e0703a" />
+<polygon points="130.37,136.55 509.71,136.55 509.71,33.22 130.37,33.22" fill="#3a9a5b" />
+</g>
+<line x1="111.4" y1="383.4" x2="528.68" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="130.37" y1="383.4" x2="130.37" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="193.59" y1="383.4" x2="193.59" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="256.82" y1="383.4" x2="256.82" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="320.04" y1="383.4" x2="320.04" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="383.26" y1="383.4" x2="383.26" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="446.49" y1="383.4" x2="446.49" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="509.71" y1="383.4" x2="509.71" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="130.37" y="401.4" font-size="12" fill="#5f5f5a">0</text>
+<text x="193.59" y="401.4" font-size="12" fill="#5f5f5a">5</text>
+<text x="256.82" y="401.4" font-size="12" fill="#5f5f5a">10</text>
+<text x="320.04" y="401.4" font-size="12" fill="#5f5f5a">15</text>
+<text x="383.26" y="401.4" font-size="12" fill="#5f5f5a">20</text>
+<text x="446.49" y="401.4" font-size="12" fill="#5f5f5a">25</text>
+<text x="509.71" y="401.4" font-size="12" fill="#5f5f5a">30</text>
+</g>
+<line x1="111.4" y1="16" x2="111.4" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="314.51" x2="111.4" y2="314.51" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="199.7" x2="111.4" y2="199.7" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.4" y1="84.89" x2="111.4" y2="84.89" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="104.4" y="318.71" font-size="12" fill="#5f5f5a">Adelie</text>
+<text x="104.4" y="203.9" font-size="12" fill="#5f5f5a">Chinstrap</text>
+<text x="104.4" y="89.09" font-size="12" fill="#5f5f5a">Gentoo</text>
+</g>
+<text x="320.04" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">count</text>
+<text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">species</text>
+<text x="542.68" y="176.6" font-size="12" fill="#1f1f1c">species</text>
+<rect x="542.68" y="183.8" width="17" height="17" fill="#ffffff"/>
+<rect x="543.68" y="184.8" width="15" height="15" fill="#2f6fb0" />
+<text x="564.68" y="196.08" font-size="10.8" fill="#5f5f5a">Adelie</text>
+<rect x="542.68" y="200.8" width="17" height="17" fill="#ffffff"/>
+<rect x="543.68" y="201.8" width="15" height="15" fill="#e0703a" />
+<text x="564.68" y="213.08" font-size="10.8" fill="#5f5f5a">Chinstrap</text>
+<rect x="542.68" y="217.8" width="17" height="17" fill="#ffffff"/>
+<rect x="543.68" y="218.8" width="15" height="15" fill="#3a9a5b" />
+<text x="564.68" y="230.08" font-size="10.8" fill="#5f5f5a">Gentoo</text>
+</svg>

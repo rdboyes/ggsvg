@@ -1,0 +1,46 @@
+---
+source: crates/ggsvg-core/tests/render.rs
+expression: svg
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" font-family="Liberation Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="640" height="440" fill="#ffffff"/>
+<rect x="61" y="16" width="563" height="367.4" fill="#ffffff"/>
+<g class="grid">
+<line x1="107.38" y1="16" x2="107.38" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="237.28" y1="16" x2="237.28" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="367.18" y1="16" x2="367.18" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="497.08" y1="16" x2="497.08" y2="383.4" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="61" y1="349.35" x2="624" y2="349.35" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="61" y1="262.6" x2="624" y2="262.6" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="61" y1="175.84" x2="624" y2="175.84" stroke="#e6e6e3" stroke-width="1"/>
+<line x1="61" y1="89.09" x2="624" y2="89.09" stroke="#e6e6e3" stroke-width="1"/>
+</g>
+<defs><clipPath id="ggsvg-clip-0"><rect x="61" y="16" width="563" height="367.4"/></clipPath></defs>
+<g clip-path="url(#ggsvg-clip-0)">
+<polyline points="278.85,93.43 193.11,197.53 213.9,158.49 187.92,271.27 86.59,123.79 167.13,162.83 211.3,97.76 273.65,93.43 161.93,119.45 135.95,258.26 125.56,162.83 203.5,193.19 323.01,162.83 271.05,171.51 169.73,110.78 167.13,115.12 206.1,123.79 130.76,236.57 265.86,188.86 156.74,236.57 130.76,145.48 226.89,193.19 252.87,175.84 148.94,149.82 255.46,128.13 226.89,97.76 234.68,262.6 291.84,175.84 333.41,245.25 364.58,206.21 588.02,162.83 525.66,201.87 484.09,119.45 452.92,206.21 523.07,154.15 411.35,32.7 507.48,284.28 497.08,76.08 460.71,132.47 533.46,141.14 551.64,71.74 421.74,145.48 439.93,206.21 533.46,214.88 577.62,110.78 517.87,201.87 325.61,193.19 499.68,193.19 494.49,141.14 478.9,175.84 468.51,197.53 465.91,162.83 465.91,149.82 385.37,136.8 494.49,167.17 403.55,249.58 406.15,123.79 294.44,206.21 439.93,223.56 499.68,136.8 528.26,271.27 471.1,227.89 499.68,358.02 478.9,318.99 471.1,262.6 598.41,245.25 437.33,180.18 489.29,258.26 356.79,297.3 504.88,266.93 486.69,279.95 434.73,318.99 364.58,336.34 336,327.66 387.97,279.95 429.54,318.99 551.64,279.95 374.98,314.65 484.09,262.6 429.54,275.61 312.62,358.02 341.2,305.97 473.7,271.27 507.48,366.7 361.99,358.02 432.13,284.28 351.59,305.97 411.35,310.31 478.9,288.62 387.97,314.65" fill="none" stroke="#2f6fb0" stroke-width="1.42" stroke-linejoin="round"/>
+</g>
+<line x1="61" y1="383.4" x2="624" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="107.38" y1="383.4" x2="107.38" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="237.28" y1="383.4" x2="237.28" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="367.18" y1="383.4" x2="367.18" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="497.08" y1="383.4" x2="497.08" y2="387.4" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-x" text-anchor="middle">
+<text x="107.38" y="401.4" font-size="12" fill="#5f5f5a">35</text>
+<text x="237.28" y="401.4" font-size="12" fill="#5f5f5a">40</text>
+<text x="367.18" y="401.4" font-size="12" fill="#5f5f5a">45</text>
+<text x="497.08" y="401.4" font-size="12" fill="#5f5f5a">50</text>
+</g>
+<line x1="61" y1="16" x2="61" y2="383.4" stroke="#8a8a85" stroke-width="1"/>
+<line x1="57" y1="349.35" x2="61" y2="349.35" stroke="#8a8a85" stroke-width="1"/>
+<line x1="57" y1="262.6" x2="61" y2="262.6" stroke="#8a8a85" stroke-width="1"/>
+<line x1="57" y1="175.84" x2="61" y2="175.84" stroke="#8a8a85" stroke-width="1"/>
+<line x1="57" y1="89.09" x2="61" y2="89.09" stroke="#8a8a85" stroke-width="1"/>
+<g class="axis-y" text-anchor="end">
+<text x="54" y="353.55" font-size="12" fill="#5f5f5a">14</text>
+<text x="54" y="266.8" font-size="12" fill="#5f5f5a">16</text>
+<text x="54" y="180.04" font-size="12" fill="#5f5f5a">18</text>
+<text x="54" y="93.29" font-size="12" fill="#5f5f5a">20</text>
+</g>
+<text x="342.5" y="418" font-size="12.6" fill="#1f1f1c" text-anchor="middle">bill_length_mm</text>
+<text x="28.6" y="199.7" font-size="12.6" fill="#1f1f1c" text-anchor="middle" transform="rotate(-90 28.6 199.7)">bill_depth_mm</text>
+</svg>

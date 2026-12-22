@@ -1,0 +1,34 @@
+use ggsvg_core::{Aes, DataFrame, PlotSpec, render};
+
+fn data(name: &str) -> DataFrame {
+    let path = format!("{}/../../examples/data/{name}", env!("CARGO_MANIFEST_DIR"));
+    DataFrame::from_csv_path(path).unwrap()
+}
+
+fn aes(x: &str, y: &str) -> Aes {
+    Aes { x: Some(x.into()), y: Some(y.into()), ..Aes::default() }
+}
+
+/// Renders, checks the output parses as SVG, and snapshots it.
+fn check(name: &str, spec: &PlotSpec, df: &DataFrame) {
+    let svg = render(spec, df).unwrap();
+    usvg::Tree::from_str(&svg, &usvg::Options::default(), &usvg::Resolvers::default()).expect("valid SVG");
+    insta::assert_snapshot!(name, svg);
+}
+
+#[test]
+fn scatter_two_columns() {
+    let spec = PlotSpec { aes: aes("height_cm", "weight_kg"), title: "Height vs weight".into(), ..PlotSpec::default() };
+    check("scatter_two_columns", &spec, &data("two_col.csv"));
+}
+
+#[test]
+fn text_column_on_axis_is_an_error() {
+    let spec = PlotSpec { aes: aes("species", "bill_depth_mm"), ..PlotSpec::default() };
+    assert!(render(&spec, &data("mixed.csv")).is_err());
+}
+
+#[test]
+fn missing_mapping_is_an_error() {
+    assert!(render(&PlotSpec::default(), &data("two_col.csv")).is_err());
+}

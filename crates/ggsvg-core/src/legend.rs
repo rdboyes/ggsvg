@@ -4,6 +4,7 @@ use crate::mapping::{ColorScale, NumScale, Resolved};
 use crate::render::Ctx;
 use crate::scale;
 use crate::svg::{esc, n};
+use crate::Geom;
 
 const KEY: f64 = 18.0; // row height of one legend entry
 const GAP: f64 = 16.0; // space between legends
@@ -45,7 +46,7 @@ pub fn width(r: &Resolved, fs: f64) -> f64 {
     if w == 0.0 { 0.0 } else { w + 24.0 }
 }
 
-pub fn draw(ctx: &mut Ctx, r: &Resolved, left: f64, top: f64) {
+pub fn draw(ctx: &mut Ctx, r: &Resolved, geom: Geom, left: f64, top: f64) {
     let t = ctx.theme;
     let fs = t.font_size;
     let title_attrs = format!(r#"font-size="{}" font-weight="bold" fill="{}""#, n(fs), esc(&t.text));
@@ -60,7 +61,12 @@ pub fn draw(ctx: &mut Ctx, r: &Resolved, left: f64, top: f64) {
             ctx.svg.text(x, y + fs, title, &title_attrs);
             y += fs + 8.0;
             for (l, c) in levels.iter().zip(colors) {
-                ctx.svg.circle(x + KEY / 2.0, y + KEY / 2.0, 5.0, &format!(r#"fill="{}""#, esc(c)));
+                let cy = y + KEY / 2.0;
+                match geom {
+                    Geom::Point => ctx.svg.circle(x + KEY / 2.0, cy, 5.0, &format!(r#"fill="{}""#, esc(c))),
+                    Geom::Line => ctx.svg.line(x, cy, x + KEY, cy, &format!(r#"stroke="{}" stroke-width="2.5""#, esc(c))),
+                    Geom::Histogram => ctx.svg.rect(x + 2.0, cy - 7.0, 14.0, 14.0, &format!(r#"fill="{}""#, esc(c))),
+                }
                 ctx.svg.text(x + KEY + 8.0, y + KEY / 2.0 + fs * 0.35, l, &label_attrs);
                 y += KEY;
             }

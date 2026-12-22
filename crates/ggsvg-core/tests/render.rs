@@ -1,4 +1,4 @@
-use ggsvg_core::{Aes, DataFrame, PlotSpec, render};
+use ggsvg_core::{Aes, DataFrame, Geom, PlotSpec, render};
 
 fn data(name: &str) -> DataFrame {
     let path = format!("{}/../../examples/data/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -65,5 +65,33 @@ fn continuous_color_size_alpha() {
 #[test]
 fn text_column_on_size_is_an_error() {
     let spec = PlotSpec { aes: Aes { size: Some("species".into()), ..aes("bill_length_mm", "bill_depth_mm") }, ..PlotSpec::default() };
+    assert!(render(&spec, &data("mixed.csv")).is_err());
+}
+
+#[test]
+fn line_grouped_by_color() {
+    let spec = PlotSpec {
+        geom: Geom::Line,
+        aes: Aes { color: Some("region".into()), ..aes("week", "sales") },
+        ..PlotSpec::default()
+    };
+    check("line_grouped_by_color", &spec, &data("series.csv"));
+}
+
+#[test]
+fn histogram_stacked() {
+    let spec = PlotSpec {
+        geom: Geom::Histogram,
+        aes: Aes { x: Some("body_mass_g".into()), color: Some("species".into()), ..Aes::default() },
+        ..PlotSpec::default()
+    };
+    check("histogram_stacked", &spec, &data("mixed.csv"));
+}
+
+#[test]
+fn histogram_ignores_y_and_rejects_numeric_color() {
+    let mut spec = PlotSpec { geom: Geom::Histogram, aes: aes("body_mass_g", "species"), ..PlotSpec::default() };
+    assert!(render(&spec, &data("mixed.csv")).is_ok(), "y is not used by histograms");
+    spec.aes.color = Some("bill_depth_mm".into());
     assert!(render(&spec, &data("mixed.csv")).is_err());
 }

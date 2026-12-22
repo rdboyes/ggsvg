@@ -13,7 +13,7 @@ pub mod theme;
 
 pub use data::{Column, ColumnData, DataFrame};
 pub use render::render;
-pub use spec::{Aes, Constants, Geom, PlotSpec};
+pub use spec::{Aes, Channel, Constants, Geom, PlotSpec};
 pub use theme::Theme;
 
 #[derive(Debug, thiserror::Error)]
@@ -30,6 +30,8 @@ pub enum Error {
     MissingColumn(String),
     #[error("column '{0}' is not numeric")]
     NotNumeric(String),
+    #[error("{0}")]
+    Unsupported(&'static str),
     #[error("no rows have values for all mapped columns")]
     NoValidRows,
 }

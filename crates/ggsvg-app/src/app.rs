@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
-use ggsvg_core::{DataFrame, PlotSpec};
+use ggsvg_core::{Channel, DataFrame, Geom, PlotSpec};
 
 use crate::preview::Rasterizer;
 
@@ -99,11 +99,39 @@ impl App {
     fn controls(&mut self, ui: &mut egui::Ui) {
         let numeric: Vec<String> = self.df.iter().flat_map(|df| df.numeric_column_names()).map(str::to_owned).collect();
         let all: Vec<String> = self.df.iter().flat_map(|df| df.column_names()).map(str::to_owned).collect();
+        let text: Vec<String> = all.iter().filter(|c| !numeric.contains(c)).cloned().collect();
 
+        ui.heading("Chart");
+        let geom = &mut self.spec.geom;
+        egui::Grid::new("chart").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
+            ui.label("type");
+            egui::ComboBox::from_id_salt("geom").selected_text(geom.name()).width(160.0).show_ui(ui, |ui| {
+                for g in Geom::ALL {
+                    ui.selectable_value(geom, g, g.name());
+                }
+            });
+            ui.end_row();
+            match geom {
+                Geom::Line => {
+                    ui.label("line width");
+                    ui.add(egui::Slider::new(&mut self.spec.constants.line_width, 0.5..=8.0).suffix(" px").fixed_decimals(1));
+                    ui.end_row();
+                }
+                Geom::Histogram => {
+                    ui.label("bins");
+                    ui.add(egui::Slider::new(&mut self.spec.constants.bins, 2..=100));
+                    ui.end_row();
+                }
+                Geom::Point => {}
+            }
+        });
+        let geom = self.spec.geom;
+
+        ui.add_space(8.0);
         ui.heading("Mapping");
         egui::Grid::new("mapping").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
-            column_combo(ui, "x", &mut self.spec.aes.x, &numeric);
-            column_combo(ui, "y", &mut self.spec.aes.y, &numeric);
+            column_combo(ui, "x", true, &mut self.spec.aes.x, &numeric);
+            column_combo(ui, "y", geom.uses(Channel::Y), &mut self.spec.aes.y, &numeric);
         });
 
         ui.add_space(8.0);
@@ -111,7 +139,8 @@ impl App {
         let theme_mark = self.spec.theme.mark.clone();
         let (aes, k) = (&mut self.spec.aes, &mut self.spec.constants);
         egui::Grid::new("aesthetics").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
-            aesthetic_combo(ui, "color", &mut aes.color, &all, |ui| {
+            let color_columns = if geom == Geom::Histogram { &text } else { &all };
+            aesthetic_combo(ui, "color", true, &mut aes.color, color_columns, |ui| {
                 let current = k.color.as_deref().unwrap_or(&theme_mark);
                 let mut rgb = ggsvg_core::color::Rgb::parse(current).map_or([0, 0, 0], |c| [c.0, c.1, c.2]);
                 if egui::color_picker::color_edit_button_srgb(ui, &mut rgb).changed() {
@@ -121,12 +150,14 @@ impl App {
                     k.color = None;
                 }
             });
-            aesthetic_combo(ui, "alpha", &mut aes.alpha, &numeric, |ui| {
+            aesthetic_combo(ui, "alpha", geom.uses(Channel::Alpha), &mut aes.alpha, &numeric, |ui| {
                 ui.add(egui::Slider::new(&mut k.alpha, 0.05..=1.0).fixed_decimals(2));
             });
-            aesthetic_combo(ui, "size", &mut aes.size, &numeric, |ui| {
-                ui.add(egui::Slider::new(&mut k.size, 0.5..=12.0).suffix(" px").fixed_decimals(1));
-            });
+            if geom == Geom::Point {
+                aesthetic_combo(ui, "size", true, &mut aes.size, &numeric, |ui| {
+                    ui.add(egui::Slider::new(&mut k.size, 0.5..=12.0).suffix(" px").fixed_decimals(1));
+                });
+            }
         });
 
         ui.add_space(8.0);
@@ -136,7 +167,8 @@ impl App {
             ui.text_edit_singleline(&mut self.spec.title);
             ui.end_row();
             label_override(ui, "x label", &mut self.spec.x_label, self.spec.aes.x.as_deref());
-            label_override(ui, "y label", &mut self.spec.y_label, self.spec.aes.y.as_deref());
+            let y_default = if geom.uses(Channel::Y) { self.spec.aes.y.as_deref() } else { Some("count") };
+            label_override(ui, "y label", &mut self.spec.y_label, y_default);
         });
 
         ui.add_space(8.0);
@@ -225,18 +257,22 @@ impl eframe::App for App {
     }
 }
 
-/// A row with a ComboBox choosing one of `columns` (or none).
-fn column_combo(ui: &mut egui::Ui, label: &str, value: &mut Option<String>, columns: &[String]) {
+/// A row with a ComboBox choosing one of `columns` (or none), greyed out when `enabled` is false.
+fn column_combo(ui: &mut egui::Ui, label: &str, enabled: bool, value: &mut Option<String>, columns: &[String]) {
     ui.label(label);
-    egui::ComboBox::from_id_salt(label)
-        .selected_text(value.as_deref().unwrap_or("—"))
-        .width(160.0)
-        .show_ui(ui, |ui| {
-            ui.selectable_value(value, None, "—");
-            for c in columns {
-                ui.selectable_value(value, Some(c.clone()), c);
-            }
-        });
+    ui.add_enabled_ui(enabled, |ui| {
+        egui::ComboBox::from_id_salt(label)
+            .selected_text(value.as_deref().unwrap_or("—"))
+            .width(160.0)
+            .show_ui(ui, |ui| {
+                ui.selectable_value(value, None, "—");
+                for c in columns {
+                    ui.selectable_value(value, Some(c.clone()), c);
+                }
+            })
+    })
+    .response
+    .on_disabled_hover_text("Not used by this chart type");
     ui.end_row();
 }
 
@@ -277,22 +313,25 @@ fn data_table(ui: &mut egui::Ui, df: &DataFrame) {
 fn aesthetic_combo(
     ui: &mut egui::Ui,
     label: &str,
+    mappable: bool,
     value: &mut Option<String>,
     columns: &[String],
     constant_ui: impl FnOnce(&mut egui::Ui),
 ) {
     ui.label(label);
     ui.vertical(|ui| {
-        egui::ComboBox::from_id_salt(label)
-            .selected_text(value.as_deref().unwrap_or("constant"))
-            .width(160.0)
-            .show_ui(ui, |ui| {
+        let shown = if mappable { value.clone().unwrap_or_else(|| "constant".into()) } else { "constant".into() };
+        ui.add_enabled_ui(mappable, |ui| {
+            egui::ComboBox::from_id_salt(label).selected_text(shown).width(160.0).show_ui(ui, |ui| {
                 ui.selectable_value(value, None, "constant");
                 for c in columns {
                     ui.selectable_value(value, Some(c.clone()), c);
                 }
-            });
-        if value.is_none() {
+            })
+        })
+        .response
+        .on_disabled_hover_text("Not used by this chart type");
+        if value.is_none() || !mappable {
             ui.horizontal(constant_ui);
         }
     });

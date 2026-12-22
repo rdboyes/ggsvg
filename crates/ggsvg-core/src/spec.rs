@@ -21,24 +21,56 @@ pub struct Constants {
     pub alpha: f64,
     /// Point radius in px.
     pub size: f64,
+    /// Stroke width for lines, in px.
+    pub line_width: f64,
+    /// Number of histogram bins.
+    pub bins: usize,
 }
 
 impl Default for Constants {
     fn default() -> Self {
-        Self { color: None, alpha: 0.85, size: 3.5 }
+        Self { color: None, alpha: 0.85, size: 3.5, line_width: 2.0, bins: 20 }
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+/// A visual channel that a column can be mapped to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Channel {
+    X,
+    Y,
+    Color,
+    Alpha,
+    Size,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Geom {
     #[default]
     Point,
+    /// One line per color group (text color column), sorted by x.
+    Line,
+    /// Counts of x in equal-width bins; a text color column stacks the bars.
+    Histogram,
 }
 
 impl Geom {
+    pub const ALL: [Geom; 3] = [Geom::Point, Geom::Line, Geom::Histogram];
+
     pub fn name(self) -> &'static str {
         match self {
             Geom::Point => "Scatter",
+            Geom::Line => "Line",
+            Geom::Histogram => "Histogram",
+        }
+    }
+
+    /// Whether this geom reads a column mapped to `channel`. Unused mappings are ignored.
+    pub fn uses(self, channel: Channel) -> bool {
+        use Channel::*;
+        match self {
+            Geom::Point => true,
+            Geom::Line => matches!(channel, X | Y | Color),
+            Geom::Histogram => matches!(channel, X | Color),
         }
     }
 }

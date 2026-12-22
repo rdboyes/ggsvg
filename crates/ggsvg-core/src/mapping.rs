@@ -2,7 +2,7 @@
 
 use crate::color;
 use crate::scale;
-use crate::{ColumnData, DataFrame, Error, PlotSpec, Result};
+use crate::{Channel, ColumnData, DataFrame, Error, Geom, PlotSpec, Result};
 
 /// Radius range (px) for a numeric column mapped to size.
 pub const SIZE_RANGE: (f64, f64) = (1.5, 9.0);
@@ -48,6 +48,8 @@ pub struct Rows {
     pub color: Vec<String>,
     pub alpha: Vec<f64>,
     pub size: Vec<f64>,
+    /// Index into the categorical color levels (0 when color is not categorical).
+    pub group: Vec<usize>,
 }
 
 #[derive(Debug, Clone)]
@@ -63,20 +65,34 @@ fn numeric_opt<'a>(df: &'a DataFrame, name: &Option<String>) -> Result<Option<&'
 }
 
 pub fn resolve(spec: &PlotSpec, df: &DataFrame) -> Result<Resolved> {
-    let aes = &spec.aes;
+    let uses = |c: Channel| spec.geom.uses(c);
+    let used = |c: Channel, v: &Option<String>| if uses(c) { v.clone() } else { None };
+    let aes = crate::Aes {
+        x: spec.aes.x.clone(),
+        y: used(Channel::Y, &spec.aes.y),
+        color: used(Channel::Color, &spec.aes.color),
+        alpha: used(Channel::Alpha, &spec.aes.alpha),
+        size: used(Channel::Size, &spec.aes.size),
+    };
     let x_name = aes.x.as_deref().ok_or(Error::MissingAes("x"))?;
-    let y_name = aes.y.as_deref().ok_or(Error::MissingAes("y"))?;
     let xs = df.numeric(x_name)?;
-    let ys = df.numeric(y_name)?;
+    let ys = match &aes.y {
+        Some(name) => Some(df.numeric(name)?),
+        None if uses(Channel::Y) => return Err(Error::MissingAes("y")),
+        None => None,
+    };
     let alpha_col = numeric_opt(df, &aes.alpha)?;
     let size_col = numeric_opt(df, &aes.size)?;
     let color_col = aes.color.as_deref().map(|n| df.column(n)).transpose()?;
+    if spec.geom == Geom::Histogram && color_col.is_some_and(|c| c.is_numeric()) {
+        return Err(Error::Unsupported("histograms can only be colored by a text column"));
+    }
 
     let finite = |c: Option<&[f64]>, i: usize| c.is_none_or(|c| c[i].is_finite());
     let keep: Vec<usize> = (0..df.nrows())
         .filter(|&i| {
             xs[i].is_finite()
-                && ys[i].is_finite()
+                && ys.is_none_or(|y| y[i].is_finite())
                 && finite(alpha_col, i)
                 && finite(size_col, i)
                 && color_col.is_none_or(|c| match &c.data {
@@ -126,20 +142,26 @@ pub fn resolve(spec: &PlotSpec, df: &DataFrame) -> Result<Resolved> {
     let mut rows = Rows::default();
     for &i in &keep {
         rows.x.push(xs[i]);
-        rows.y.push(ys[i]);
+        if let Some(ys) = ys {
+            rows.y.push(ys[i]);
+        }
         rows.alpha.push(alpha.as_ref().map_or(spec.constants.alpha, |s| s.map(alpha_col.unwrap()[i])));
         rows.size.push(size.as_ref().map_or(spec.constants.size, |s| s.map(size_col.unwrap()[i])));
+        let mut group = 0;
         rows.color.push(match (&color, color_col.map(|c| &c.data)) {
             (ColorScale::Continuous { domain, stops, .. }, Some(ColumnData::Numeric(v))) => {
                 ColorScale::continuous_color(stops, *domain, v[i])
             }
             (ColorScale::Categorical { levels, colors, .. }, Some(ColumnData::Text(v))) => {
                 let l = label(&v[i]);
-                colors[levels.iter().position(|x| *x == l).unwrap()].clone()
+                let k = levels.iter().position(|x| *x == l).unwrap();
+                group = k;
+                colors[k].clone()
             }
             (ColorScale::Constant(c), _) => c.clone(),
             _ => unreachable!("color scale matches column type"),
         });
+        rows.group.push(group);
     }
     Ok(Resolved { rows, color, alpha, size })
 }

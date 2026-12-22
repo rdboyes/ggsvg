@@ -1,5 +1,6 @@
 use crate::scale::{self, LinearScale};
 use crate::svg::{Svg, esc, n};
+use crate::geom::{self, histogram::Hist};
 use crate::mapping;
 use crate::{DataFrame, Geom, PlotSpec, Result, Theme, legend};
 
@@ -26,12 +27,24 @@ const TICK_TARGET_Y: usize = 5;
 pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     let theme = &spec.theme;
     let resolved = mapping::resolve(spec, df)?;
-    let (xs, ys) = (&resolved.rows.x, &resolved.rows.y);
+    let rows = &resolved.rows;
     let x_name = spec.aes.x.as_deref().unwrap_or_default();
-    let y_name = spec.aes.y.as_deref().unwrap_or_default();
 
-    let x_dom = scale::expand(scale::extent(xs.iter().copied()).unwrap(), 0.04);
-    let y_dom = scale::expand(scale::extent(ys.iter().copied()).unwrap(), 0.04);
+    let hist = (spec.geom == Geom::Histogram).then(|| {
+        let groups = match &resolved.color {
+            mapping::ColorScale::Categorical { levels, .. } => levels.len(),
+            _ => 1,
+        };
+        Hist::compute(&rows.x, &rows.group, groups, spec.constants.bins)
+    });
+    let (x_dom, y_dom, y_name) = match &hist {
+        Some(h) => (scale::expand(h.x_extent(), 0.02), (0.0, h.max_total().max(1) as f64 * 1.05), "count"),
+        None => (
+            scale::expand(scale::extent(rows.x.iter().copied()).unwrap(), 0.04),
+            scale::expand(scale::extent(rows.y.iter().copied()).unwrap(), 0.04),
+            spec.aes.y.as_deref().unwrap_or_default(),
+        ),
+    };
 
     let fs = theme.font_size;
     let title_h = if spec.title.is_empty() { 0.0 } else { fs * 2.2 };
@@ -66,13 +79,15 @@ pub fn render(spec: &PlotSpec, df: &DataFrame) -> Result<String> {
     draw_panel(&mut ctx, panel, &y_ticks, &y_labels, x_dom);
 
     match spec.geom {
-        Geom::Point => crate::geom::point::draw(&mut ctx, &resolved.rows),
+        Geom::Point => geom::point::draw(&mut ctx, rows),
+        Geom::Line => geom::line::draw(&mut ctx, &resolved, spec.constants.line_width, spec.constants.alpha),
+        Geom::Histogram => geom::histogram::draw(&mut ctx, &resolved, hist.as_ref().unwrap(), spec.constants.alpha),
     }
 
     let x_label = spec.x_label.as_deref().unwrap_or(x_name);
     let y_label = spec.y_label.as_deref().unwrap_or(y_name);
     draw_axis_titles(&mut ctx, panel, spec, x_label, y_label);
-    legend::draw(&mut ctx, &resolved, panel.right, panel.top);
+    legend::draw(&mut ctx, &resolved, spec.geom, panel.right, panel.top);
     Ok(ctx.svg.finish())
 }
 

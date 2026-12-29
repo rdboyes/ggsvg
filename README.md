@@ -2,9 +2,25 @@
 
 A desktop GUI for making SVG charts from CSV files, built on a small grammar-of-graphics–style rendering library.
 
+## Download
+
+Get the file for your computer from the [latest release](https://github.com/rdboyes/ggsvg/releases/latest). Nothing else needs to be installed.
+
+| System | File | To start it |
+|---|---|---|
+| Windows | `ggsvg-windows-x86_64.zip` | Unzip it and open `ggsvg.exe`. If Windows says it protected your PC, choose **More info**, then **Run anyway**. |
+| macOS 11 or later | `ggsvg-macos.dmg` | Open it and drag ggsvg to Applications. The first time, macOS refuses to open it: go to **System Settings → Privacy & Security** and choose **Open Anyway**. |
+| Linux (x86-64, from about 2022) | `ggsvg-linux-x86_64.AppImage` | Make it executable (`chmod +x`) and open it. If it doesn't start, use the program in `ggsvg-linux-x86_64.tar.gz`. |
+
+The warnings appear because the app is not signed with a paid certificate.
+
+With [Rust](https://rustup.rs) installed, you can also run it from the source:
+
 ```
 cargo run -p ggsvg-app [-- path/to/data.csv]
 ```
+
+## Getting started
 
 Open a CSV with **Open…** (Ctrl+O) or drop it onto the window, then **Export SVG** (Ctrl+S) when done, or take the chart along as R, Python or Julia code.
 
@@ -90,3 +106,13 @@ MAP="x=body_mass_g,fill=species" GEOM=Histogram FACET=wrap:species THEME=dark \
 ```
 
 To accept changed snapshots, run `cargo insta review`, or `INSTA_UPDATE=always cargo test`.
+
+### Releasing
+
+1. Set the new version in `crates/ggsvg-app/Cargo.toml`, run `cargo build` to update `Cargo.lock`, and commit both.
+2. To try the downloads first, run the **Release** workflow by hand from the Actions tab on GitHub. They are attached to that run.
+3. Push a tag with the same version, such as `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` tests, builds for all three systems, and publishes the release.
+
+## License
+
+[MIT](LICENSE). The Inter font is under the [SIL Open Font License](crates/ggsvg-app/assets/Inter-LICENSE.txt).

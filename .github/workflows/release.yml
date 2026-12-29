@@ -1,0 +1,107 @@
+# Builds the downloads for Windows, macOS and Linux.
+#
+# Pushing a tag such as v0.1.0 publishes them as a release. Running the workflow by hand from the
+# Actions tab only builds them, as artifacts of that run, to try them out first.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Check that the tag matches the version of the app
+        id: version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "ggsvg-app") | .version')
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in crates/ggsvg-app/Cargo.toml is $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: cargo test --workspace --locked
+
+  linux:
+    needs: test
+    # The oldest one there is: programs need at least the glibc they were built with.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked -p ggsvg-app
+      - run: target/release/ggsvg --version
+      - run: packaging/linux.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    needs: test
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin && rustup default stable
+      - run: cargo build --release --locked -p ggsvg-app --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - run: target/aarch64-apple-darwin/release/ggsvg --version
+      - run: packaging/macos.sh "$VERSION"
+        env:
+          VERSION: ${{ needs.test.outputs.version }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    needs: test
+    runs-on: windows-2025
+    env:
+      # So that people don't need to install the Visual C++ runtime.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal; rustup default stable
+      - run: cargo build --release --locked -p ggsvg-app
+      - name: Pack
+        run: |
+          $folder = "dist/ggsvg-windows-x86_64"
+          New-Item -ItemType Directory $folder | Out-Null
+          Copy-Item target/release/ggsvg.exe, LICENSE, README.md, crates/ggsvg-app/assets/Inter-LICENSE.txt $folder
+          Compress-Archive $folder "$folder.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ggsvg $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

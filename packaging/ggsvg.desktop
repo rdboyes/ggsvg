@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ggsvg
+Comment=Make SVG charts from CSV files
+Exec=ggsvg %f
+Icon=ggsvg
+Terminal=false
+Categories=Graphics;DataVisualization;Science;
+MimeType=text/csv;
+StartupWMClass=ggsvg

@@ -2,6 +2,9 @@
 name = "ggsvg-core"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "A grammar of graphics that draws SVG"
+repository = "https://github.com/rdboyes/ggsvg"
 
 [dependencies]
 csv = "1.4.0"

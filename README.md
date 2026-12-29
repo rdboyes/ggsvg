@@ -6,23 +6,28 @@ A desktop GUI for making SVG charts from CSV files, built on a small grammar-of-
 cargo run -p ggsvg-app [-- path/to/data.csv]
 ```
 
-Open a CSV with **File → Open CSV** (Ctrl+O) or drag it onto the window, then **File → Export SVG** (Ctrl+S) when done.
+Open a CSV with **Open…** (Ctrl+O) or drop it onto the window, then **Export SVG** (Ctrl+S) when done, or take the chart along as R, Python or Julia code.
 
 ## Using it
 
-- **Column pills** across the top show every column in the file: `#` for numeric, `Aa` for text. A pill is grey until it's used, then highlighted with badges for what it's mapped to.
-  - Nothing is assigned when a file opens. Until every layer has its required columns (e.g. x and y for points, x for a histogram, x/ymin/ymax for error bars), the canvas shows a drop box for each; drag a pill into it.
-  - Drag a pill onto the **horizontal or vertical axis** to plot it there.
-  - Drag a pill over the **plot area**. Boxes fade in for each aesthetic some layer uses (color, fill, alpha, size, shape, line type, label, group, weight) and for **facet**. Drop on one to map the column. Boxes the column can't be used for are dimmed.
-  - Drop a pill on a **facet strip** to facet by it.
-  - Right-click a pill to assign or unassign it without dragging.
-- **Click any part of the chart** to edit it in the right sidebar:
-  - **title, subtitle or caption:** the labels;
-  - **an axis:** column, label, scale transform, limits, breaks and expansion, and zoom;
-  - **the plot area:** the selected layer's geom, position, per-layer mappings (inherit the plot's, none, or its own column), constants such as color, size and line type, and stat settings such as bins, bandwidth, smoothing method, whisker length and intercepts;
-  - **the legend:** titles, palettes, and size or alpha ranges;
-  - **a strip:** facet options.
-- The **left sidebar** holds options for the whole chart: the layer list (add, reorder, remove), theme and legend position, coordinate system, facets, canvas size, and a data preview.
+The interface uses plain names; hover over anything to see its ggplot2 term.
+
+- **Columns** (left) lists every column in the file: `#` for numbers, `Aa` for text. Drag one onto the chart, or click it to choose what to use it for. Badges show where a column is used; click a badge to stop using it there. **View data** shows the rows.
+- **Starting out:** nothing is assigned when a file opens. Pick a chart type, then fill the box for each column it needs, by dragging or by clicking the box. The same screen comes back if a chart can't be drawn, with the reason.
+- **Dragging onto a chart:**
+  - Drop on the **horizontal or vertical axis** to plot the column there.
+  - Over the **plot area**, boxes fade in for each thing some layer can show (color, fill, opacity, size, shape, line style, text, group, weight) and for **panels**. Boxes the column can't be used for are dimmed.
+  - Drop on a **panel's heading** to split by that column instead.
+- **Layers** (left) are listed with the topmost first. Add, reorder, duplicate (right-click) or remove them.
+- **Chart tab** (right) has options for the whole chart: titles, style and legend position, panels, axes and shape, and size.
+- **Selection tab** (right) has options for one part. **Click any part of the chart** to go to it, or use the buttons at the top of the tab:
+  - **an axis:** column, title, scale, tick marks, range and zoom;
+  - **a layer:** chart type, its columns (the chart's, none, or its own), appearance such as color, size and line style, and settings such as bins, smoothing, whisker length and intercepts;
+  - **the legend:** titles, palettes, and size or opacity ranges;
+  - **titles** and **panels**, as in the Chart tab.
+- **Code tab** (right) shows the chart as a script, which follows every change. Choose R, Python or Julia, then **Copy** or **Save** it. See [Code](#code).
+- **Narrow windows** put the two side panels under the chart instead.
+- **Shortcuts:** Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes, Esc deselects.
 
 ## Features
 
@@ -48,12 +53,26 @@ ggsvg follows ggplot2's behavior: the same stats and defaults, surfaced through 
 - **Themes:** Light, Dark, Minimal, Classic, Gray, News (broadcast-news style) and Finance (financial-paper style). The legend can go right, left, top, bottom or nowhere.
 - Exported SVGs are self-contained, with inline attributes, a viewBox, and no external CSS.
 
+## Code
+
+The Code tab writes scripts that read the same CSV and reproduce the chart, including its style, palette and size:
+
+| Language | Library | Not possible there |
+|---|---|---|
+| R | ggplot2 (tested with 4.0), readr, scales | Nothing except a fixed ratio on swapped axes |
+| Python | plotnine (tested with 0.15), pandas; statsmodels for straight smooth lines and scikit-misc for curved ones | Circular axes, a vertical axis on the right, 2D bins filled by a column |
+| Julia | TidierPlots **1.1 or later**, CSV, DataFrames | Circular axes for some chart types, smoothness of densities, weights except for bar counts, a legend for opacity |
+
+- When a library can't do something, the script leaves it out and still runs. The tab lists what differs, and so does a comment at the top of the script.
+- Small differences remain, such as the spacing of tick marks, legend layout, and fonts.
+- The CSV is read by its full path. Change it if you share the script.
+
 ## Layout
 
 | Crate | What |
 |---|---|
-| `crates/ggsvg-core` | `render(&PlotSpec, &DataFrame) -> String`, with no GUI dependencies. The pipeline mirrors `ggplot_build`: `build.rs` handles facets, mappings, groups, transforms, then `stat/`, `position.rs`, trained scales and mapped aesthetics; then `render.rs` lays out the page using `coord.rs`, `draw.rs` (geoms and legend keys) and `guide.rs` (legends). `render_with_layout` also returns where each chart element was drawn, for hit-testing. |
-| `crates/ggsvg-app` | eframe/egui GUI. The preview is rasterized with resvg. |
+| `crates/ggsvg-core` | `render(&PlotSpec, &DataFrame) -> String`, with no GUI dependencies. The pipeline mirrors `ggplot_build`: `build.rs` handles facets, mappings, groups, transforms, then `stat/`, `position.rs`, trained scales and mapped aesthetics; then `render.rs` lays out the page using `coord.rs`, `draw.rs` (geoms and legend keys) and `guide.rs` (legends). `render_with_layout` also returns where each chart element was drawn, for hit-testing. `code::generate` writes a chart as a script: `code/ggplot.rs` for R and Python, `code/tidier.rs` for Julia. |
+| `crates/ggsvg-app` | eframe/egui GUI. The preview is rasterized with resvg. `src/tests.rs` drives the window with simulated input. The bundled Inter font is under the SIL Open Font License (`assets/Inter-LICENSE.txt`). |
 
 Example data lives in `examples/data/`.
 
@@ -62,6 +81,8 @@ Example data lives in `examples/data/`.
 ```
 cargo test                 # unit tests + SVG snapshot tests (insta); every snapshot is also parsed by usvg
 cargo clippy --workspace
+# pictures of the app window in its main states (needs a GPU or software renderer):
+mkdir -p /tmp/shots && SHOTS=/tmp/shots cargo test -p ggsvg-app -- --ignored
 # render a CSV to SVG+PNG without the GUI:
 MAP="x=body_mass_g,fill=species" GEOM=Histogram FACET=wrap:species THEME=dark \
   cargo run -p ggsvg-app --example snapshot -- examples/data/mixed.csv /tmp/out

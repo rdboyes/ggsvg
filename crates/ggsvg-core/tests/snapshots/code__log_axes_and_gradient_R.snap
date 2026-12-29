@@ -1,0 +1,47 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+library(ggplot2)
+
+# Change the path if you share this script
+data <- readr::read_csv(
+  "data.csv",
+  col_types = readr::cols(bill_length_mm = "d", bill_depth_mm = "d", body_mass_g = "d")
+)
+
+chart <- ggplot(
+  data,
+  aes(x = body_mass_g, y = bill_depth_mm, color = bill_length_mm, size = body_mass_g)
+) +
+  geom_point() +
+  scale_x_log10(limits = c(1000, NA)) +
+  scale_y_continuous(position = "right") +
+  scale_color_gradient2(
+    low = "#0000ff",
+    mid = "#ffffff",
+    high = "#ff0000",
+    midpoint = 45
+  ) +
+  labs(x = "body_mass_g", y = "bill_depth_mm") +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.background = element_rect(fill = "#fff1e5", color = NA),
+    panel.background = element_rect(fill = "#fff1e5", color = NA),
+    panel.grid.major = element_line(color = "#e3d3c4", linewidth = 0.47),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    axis.line = element_line(color = "#66605c", linewidth = 0.47),
+    axis.line.y = element_blank(),
+    axis.ticks = element_line(color = "#66605c", linewidth = 0.47),
+    axis.ticks.length = unit(4, "pt"),
+    axis.title = element_text(size = 12.6, color = "#33302e"),
+    axis.text = element_text(size = 12, color = "#66605c"),
+    legend.title = element_text(size = 12, color = "#33302e", face = "plain"),
+    legend.text = element_text(size = 10.8, color = "#66605c"),
+    legend.position = "top",
+    legend.justification.top = "left"
+  )
+
+chart
+# ggsave("chart.png", chart, width = 8.89, height = 6.11, dpi = 300)

@@ -1,118 +1,157 @@
-//! The row of column "pills" above the chart. Pills are dragged onto the chart to map columns.
+//! The list of columns. Columns are dragged onto the chart, or clicked, to use them.
 
-use eframe::egui;
-use ggsvg_core::{Channel, Facet};
+use eframe::egui::{self, Color32, Sense, Stroke, StrokeKind};
+use ggsvg_core::{Channel, PlotSpec};
 
 use crate::app::App;
-use crate::canvas::{Slot, assign};
+use crate::canvas::{Slot, assign, clear};
+use crate::style;
 
-/// Drag-and-drop payload: a column being dragged from the pill bar.
+/// Drag-and-drop payload: a column being dragged from the list.
 #[derive(Debug, Clone)]
 pub struct ColumnDrag {
     pub name: String,
     pub numeric: bool,
 }
 
+fn glyph(numeric: bool) -> &'static str {
+    if numeric { "#" } else { "Aa" }
+}
+
+/// Where `column` is used on the chart.
+fn roles(spec: &PlotSpec, column: &str) -> Vec<Slot> {
+    let mut roles: Vec<Slot> =
+        Channel::ALL.into_iter().filter(|&c| spec.uses(c) && spec.aes.get(c) == Some(column)).map(Slot::Channel).collect();
+    if spec.facet.columns().contains(&column) {
+        roles.push(Slot::Facet);
+    }
+    roles
+}
+
 pub fn show(ui: &mut egui::Ui, app: &mut App) {
-    let Some(df) = &app.df else {
-        ui.weak("Open a CSV file to see its columns here.");
-        return;
-    };
-    let spec = &app.spec;
+    let Some(df) = &app.df else { return };
     let columns: Vec<(String, bool)> = df.columns.iter().map(|c| (c.name.clone(), c.is_numeric())).collect();
-    let mut assigns: Vec<(Slot, String)> = Vec::new();
-    let mut unassign: Option<String> = None;
-
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-        for (name, numeric) in columns {
-            let mut roles: Vec<&str> = Channel::ALL
-                .into_iter()
-                .filter(|&c| spec.uses(c) && spec.aes.get(c) == Some(name.as_str()))
-                .map(|c| c.name())
-                .collect();
-            if spec.facet.columns().contains(&name.as_str()) {
-                roles.push("facet");
+    ui.horizontal(|ui| {
+        ui.heading("Columns");
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui.add(egui::Button::new("View data").selected(app.show_data)).clicked() {
+                app.show_data = !app.show_data;
             }
-            let id = egui::Id::unique(("pill", &name));
-            let payload = ColumnDrag { name: name.clone(), numeric };
-            let rect = ui.dnd_drag_source(id, payload, |ui| pill(ui, &name, numeric, &roles)).response.rect;
+        });
+    });
+    if roles_empty(app, &columns) {
+        ui.weak("Drag one onto the chart, or click it to choose where it goes.");
+    }
+    // Leave room for the layer list below.
+    let max = (ui.available_height() * 0.6).max(120.0);
+    egui::ScrollArea::vertical().id_salt("columns").max_height(max).auto_shrink([false, true]).show(ui, |ui| {
+        ui.spacing_mut().item_spacing.y = 4.0;
+        for (name, numeric) in columns {
+            row(ui, app, name, numeric);
+        }
+    });
+}
 
-            // Right-click menu, for assigning without dragging.
-            let menu = ui.interact(rect, id.with("menu"), egui::Sense::click());
-            menu.on_hover_text_at_pointer("Drag onto the chart, or right-click").context_menu(|ui| {
-                for ch in Channel::ALL.into_iter().filter(|&c| spec.accepts(c, numeric)) {
-                    if ui.button(format!("Use as {}", ch.name())).clicked() {
-                        assigns.push((Slot::Channel(ch), name.clone()));
-                    }
-                }
-                if ui.button("Facet by").clicked() {
-                    assigns.push((Slot::Facet, name.clone()));
-                }
-                if !roles.is_empty() {
-                    ui.separator();
-                    if ui.button("Unassign").clicked() {
-                        unassign = Some(name.clone());
+fn roles_empty(app: &App, columns: &[(String, bool)]) -> bool {
+    columns.iter().all(|(name, _)| roles(&app.spec, name).is_empty())
+}
+
+fn row(ui: &mut egui::Ui, app: &mut App, name: String, numeric: bool) {
+    let roles = roles(&app.spec, &name);
+    let color = style::column_color(numeric);
+    let mut remove = None;
+
+    // Reserve a background, lay the row out over it, then size the background to fit.
+    let background = ui.painter().add(egui::Shape::Noop);
+    let id = ui.scope_id().with(("column", &name));
+    let width = ui.available_width();
+    // The row reacts below its badges, so it is registered first, with last frame's size.
+    let height = ui.data(|d| d.get_temp::<f32>(id)).unwrap_or(32.0);
+    let rect = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(width, height));
+    let r = ui.interact(rect, id, Sense::click_and_drag());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Column: {name}")));
+
+    let frame = egui::Frame::new().inner_margin(egui::Margin::symmetric(9, 6)).show(ui, |ui| {
+        ui.set_width(width - 18.0);
+        ui.spacing_mut().item_spacing = egui::vec2(6.0, 5.0);
+        ui.horizontal(|ui| {
+            ui.allocate_ui_with_layout(egui::vec2(18.0, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.set_min_width(18.0);
+                ui.label(style::bold(glyph(numeric)).size(12.0).color(color));
+            });
+            ui.add(egui::Label::new(&name).truncate());
+        });
+        if !roles.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+                for &slot in &roles {
+                    if badge(ui, slot.badge(), color).clicked() {
+                        remove = Some(slot);
                     }
                 }
             });
         }
     });
+    let rect = frame.response.rect;
+    ui.data_mut(|d| d.insert_temp(id, rect.height()));
+    let fill = if r.hovered() || r.dragged() { style::RAISED_HOVER } else { style::RAISED };
+    ui.painter().set(background, egui::epaint::RectShape::filled(rect, 6.0, fill));
 
-    for (slot, name) in assigns {
-        app.selected = Some(assign(&mut app.spec, slot, name));
+    r.dnd_set_drag_payload(ColumnDrag { name: name.clone(), numeric });
+    if r.dragged() {
+        ghost(ui.ctx(), &name, numeric);
     }
-    if let Some(name) = unassign {
-        for ch in Channel::ALL {
-            if app.spec.aes.get(ch) == Some(name.as_str()) {
-                *app.spec.aes.get_mut(ch) = None;
+    let open = (r.clicked() || r.secondary_clicked()).then_some(egui::SetOpenCommand::Toggle);
+    let mut pick = None;
+    egui::Popup::menu(&r).open_memory(open).gap(2.0).show(|ui| {
+        ui.weak("Use for");
+        let channels = Channel::ALL.into_iter().filter(|&c| app.spec.accepts(c, numeric)).map(Slot::Channel);
+        for slot in channels.chain([Slot::Facet]) {
+            let used = roles.contains(&slot);
+            if ui.selectable_label(used, slot.label()).on_hover_text(slot.tip()).clicked() {
+                pick = Some((slot, used));
             }
         }
-        app.spec.facet = match std::mem::take(&mut app.spec.facet) {
-            Facet::Wrap { column, .. } if column == name => Facet::None,
-            Facet::Grid { rows, cols, scales } => {
-                let keep = |c: Option<String>| c.filter(|c| *c != name);
-                match (keep(rows), keep(cols)) {
-                    (None, None) => Facet::None,
-                    (rows, cols) => Facet::Grid { rows, cols, scales },
-                }
-            }
-            other => other,
-        };
+    });
+    r.on_hover_text(if numeric { "Numbers. Drag onto the chart, or click." } else { "Text. Drag onto the chart, or click." });
+
+    match pick {
+        Some((slot, true)) => remove = Some(slot),
+        Some((slot, false)) => {
+            let element = assign(&mut app.spec, slot, name.clone());
+            app.select(element);
+        }
+        None => {}
+    }
+    if let Some(slot) = remove {
+        clear(&mut app.spec, slot, &name);
     }
 }
 
-/// A rounded label: grey when the column is unassigned, highlighted with role badges when it is mapped.
-fn pill(ui: &mut egui::Ui, name: &str, numeric: bool, roles: &[&str]) {
-    let v = ui.visuals();
-    let assigned = !roles.is_empty();
-    let (fill, fg) = if assigned {
-        (v.selection.bg_fill, v.selection.stroke.color)
-    } else {
-        (v.widgets.inactive.bg_fill, v.widgets.inactive.fg_stroke.color)
-    };
-    let badge_fill = fg.gamma_multiply(0.25);
-    egui::Frame::new()
-        .fill(fill)
-        .corner_radius(11.0)
-        .inner_margin(egui::Margin::symmetric(9, 3))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 5.0;
-                let glyph = if numeric { "#" } else { "Aa" };
-                let tip = if numeric { "numeric" } else { "text" };
-                ui.add(egui::Label::new(egui::RichText::new(glyph).small().color(fg.gamma_multiply(0.7))).selectable(false))
-                    .on_hover_text(tip);
-                ui.add(egui::Label::new(egui::RichText::new(name).color(fg)).selectable(false));
-                for r in roles {
-                    egui::Frame::new()
-                        .fill(badge_fill)
-                        .corner_radius(6.0)
-                        .inner_margin(egui::Margin::symmetric(5, 0))
-                        .show(ui, |ui| {
-                            ui.add(egui::Label::new(egui::RichText::new(*r).small().strong().color(fg)).selectable(false));
-                        });
-                }
-            });
-        });
+/// A role with an ×. Clicking it removes the role.
+fn badge(ui: &mut egui::Ui, text: &str, color: Color32) -> egui::Response {
+    let button = egui::Button::new(egui::RichText::new(format!("{text}  ×")).size(11.0).color(color))
+        .fill(color.gamma_multiply(0.16))
+        .stroke(Stroke::NONE)
+        .corner_radius(9.0)
+        .min_size(egui::vec2(0.0, 18.0));
+    ui.scope(|ui| {
+        ui.spacing_mut().button_padding = egui::vec2(7.0, 1.0);
+        ui.spacing_mut().interact_size.y = 18.0;
+        ui.add(button)
+    })
+    .inner
+    .on_hover_text(format!("Stop using this column for {text}"))
+}
+
+/// The column's name following the pointer while it is dragged.
+fn ghost(ctx: &egui::Context, name: &str, numeric: bool) {
+    let Some(pos) = ctx.pointer_interact_pos() else { return };
+    ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
+    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("column-ghost")));
+    let color = style::column_color(numeric);
+    let galley = painter.layout_no_wrap(format!("{}  {name}", glyph(numeric)), style::semibold_font(13.0), color);
+    let rect = egui::Rect::from_min_size(pos + egui::vec2(16.0, 14.0), galley.size() + egui::vec2(20.0, 10.0));
+    painter.rect(rect, 8.0, style::RAISED, Stroke::new(1.0, color), StrokeKind::Inside);
+    painter.galley(rect.min + egui::vec2(10.0, 5.0), galley, color);
 }

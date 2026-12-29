@@ -1,0 +1,65 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+# Differences from the original chart:
+# - TidierPlots continues densities past the ends of the data.
+
+using CSV, DataFrames
+using TidierPlots # version 1.1 or later
+using CairoMakie: Attributes
+
+# Change the path if you share this script
+data = CSV.read(
+    "data.csv",
+    DataFrame,
+    types=Dict("species" => String),
+    stripwhitespace=true
+)
+
+chart = ggplot(data, aes(x="bill_length_mm", fill="species")) +
+    geom_histogram(bins=30, boundary=0.339655172414, normalization=:pdf) +
+    geom_density(color="#ececea", strokewidth=1.42) +
+    scale_fill_manual(values=["#6ea8e0", "#f08a50", "#5cc27e"]) +
+    facet_wrap("species", ncol=1, scales="free_y") +
+    labs(x="bill_length_mm", y="density") +
+    Attributes(
+        size=(640, 440),
+        backgroundcolor="#18191c",
+        Axis=(;
+            backgroundcolor="#18191c",
+            xgridcolor="#2c2e33",
+            ygridcolor="#2c2e33",
+            bottomspinecolor="#5c5f66",
+            leftspinecolor="#5c5f66",
+            topspinevisible=false,
+            rightspinevisible=false,
+            spinewidth=1,
+            xtickcolor="#5c5f66",
+            xticksize=4,
+            ytickcolor="#5c5f66",
+            yticksize=4,
+            xticklabelsize=12,
+            xticklabelcolor="#a5a6a2",
+            xlabelsize=12.6,
+            xlabelcolor="#ececea",
+            yticklabelsize=12,
+            yticklabelcolor="#a5a6a2",
+            ylabelsize=12.6,
+            ylabelcolor="#ececea"
+        ),
+        Legend=(;
+            framevisible=false,
+            backgroundcolor=:transparent,
+            titlefont=:regular,
+            titlesize=12,
+            titlecolor="#ececea",
+            labelsize=10.8,
+            labelcolor="#a5a6a2"
+        ),
+        Label=(; fontsize=10.8, color="#ececea"),
+        Box=(; color="#2c2e33", strokevisible=false)
+    )
+
+display(chart)
+# ggsave("chart.png", chart, width=640, height=440, scale=4)

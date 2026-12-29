@@ -1,0 +1,39 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+import pandas as pd
+from plotnine import *
+
+# Change the path if you share this script
+data = pd.read_csv("data.csv", dtype={"species": "str"}, skipinitialspace=True)
+
+chart = (
+    ggplot(data, aes(x="bill_length_mm", fill="species"))
+    + geom_histogram(aes(y=after_stat("density")), bins=30)
+    + geom_density(color="#ececea", size=0.8)
+    + scale_fill_manual(values=["#6ea8e0", "#f08a50", "#5cc27e"])
+    + facet_wrap("species", ncol=1, scales="free_y")
+    + labs(x="bill_length_mm", y="density")
+    + theme_minimal(base_size=12)
+    + theme(
+        plot_background=element_rect(fill="#18191c", color="none"),
+        panel_background=element_rect(fill="#18191c", color="none"),
+        panel_grid_major=element_line(color="#2c2e33", size=1),
+        panel_grid_minor=element_blank(),
+        axis_line=element_line(color="#5c5f66", size=1),
+        axis_ticks=element_line(color="#5c5f66", size=1),
+        axis_ticks_minor=element_blank(),
+        axis_ticks_length=4,
+        axis_title=element_text(size=12.6, color="#ececea"),
+        axis_text=element_text(size=12, color="#a5a6a2"),
+        strip_text=element_text(size=10.8, color="#ececea"),
+        strip_background=element_rect(fill="#2c2e33", color="none"),
+        legend_title=element_text(size=12, color="#ececea", weight="normal"),
+        legend_text=element_text(size=10.8, color="#a5a6a2"),
+        figure_size=(8.89, 6.11)
+    )
+)
+
+chart.show()
+# chart.save("chart.png", dpi=300)

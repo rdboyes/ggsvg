@@ -1,122 +1,104 @@
-//! Right sidebar: options for whichever chart element is selected.
+//! The "Selection" tab: options for whichever chart element is selected.
 
 use eframe::egui;
 use ggsvg_core::spec::{BinY, SmoothMethod};
-use ggsvg_core::{Channel, Coord, Element, Geom, Linetype, Palette, Position, Shape, Transform};
+use ggsvg_core::{Channel, Coord, Element, Geom, Layer, LayerMapping, Linetype, Palette, Position, Shape, Transform};
 
 use crate::app::App;
-use crate::sidebar;
-use crate::widgets::{self, color_button, column_combo, enum_combo, label_override, layer_mapping, opt_slider, opt_value};
+use crate::widgets::{
+    self, check_row, chip, chips, color_button, column_combo, drag_row, enum_combo, label_override, layer_mapping, note, opt_slider, opt_value,
+    row, section, subheading,
+};
+use crate::{geom_picker, sidebar, style, words};
 
 pub fn show(ui: &mut egui::Ui, app: &mut App) {
-    let Some(element) = app.selected else {
-        ui.heading("Options");
-        ui.add_space(4.0);
-        ui.label("Click part of the chart — the title, an axis, the plot area, a facet strip or the legend — to edit it here.");
-        ui.add_space(6.0);
-        ui.weak("Drag a column from the bar above onto an axis to plot it, or onto the plot area to map it to color, fill, size, shape and more.");
-        return;
-    };
-    let h = app.spec.horizontal_channel();
-    let v = app.spec.vertical_channel();
-    ui.horizontal(|ui| {
-        ui.heading(match element {
-            Element::Title | Element::Subtitle | Element::Caption => "Labels".to_string(),
-            Element::XAxis => format!("Horizontal axis ({})", h.name()),
-            Element::YAxis => format!("Vertical axis ({})", v.name()),
-            Element::Panel => "Layer".to_string(),
-            Element::Legend => "Legend".to_string(),
-            Element::Strip => "Facets".to_string(),
-        });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.small_button("✕").on_hover_text("Deselect").clicked() {
-                app.selected = None;
+    // The parts of the chart, for getting to one without finding it on the chart.
+    let mut parts = vec![("Layer", Element::Panel), ("X axis", Element::XAxis), ("Y axis", Element::YAxis)];
+    if app.spec.horizontal_channel() == Channel::Y {
+        parts[1].1 = Element::YAxis;
+        parts[2].1 = Element::XAxis;
+    }
+    parts.extend([("Legend", Element::Legend), ("Titles", Element::Title)]);
+    if !app.spec.facet.columns().is_empty() {
+        parts.push(("Panels", Element::Strip));
+    }
+    let current = app.selected.map(|e| if matches!(e, Element::Subtitle | Element::Caption) { Element::Title } else { e });
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+        for (name, element) in parts {
+            if chip(ui, name, current == Some(element)).clicked() {
+                app.select(element);
             }
-        });
+        }
     });
     ui.add_space(4.0);
+    let Some(element) = app.selected else {
+        ui.weak("Click a part of the chart to change it, or choose one above.");
+        return;
+    };
+    ui.heading(words::element(element, &app.spec));
     match element {
-        Element::Title | Element::Subtitle | Element::Caption => labels(ui, app),
-        Element::XAxis => axis(ui, app, h),
-        Element::YAxis => axis(ui, app, v),
+        Element::Title | Element::Subtitle | Element::Caption => sidebar::titles(ui, app),
+        Element::XAxis => axis(ui, app, app.spec.horizontal_channel()),
+        Element::YAxis => axis(ui, app, app.spec.vertical_channel()),
         Element::Panel => layer(ui, app),
         Element::Legend => legend(ui, app),
         Element::Strip => sidebar::facets(ui, app),
     }
 }
 
-fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Grid::new(id).num_columns(2).spacing([8.0, 6.0]).show(ui, add);
-}
-
-fn section(ui: &mut egui::Ui, title: &str) {
-    ui.add_space(8.0);
-    ui.strong(title);
-    ui.add_space(2.0);
-}
-
-fn labels(ui: &mut egui::Ui, app: &mut App) {
-    let l = &mut app.spec.labels;
-    grid(ui, "labels", |ui| {
-        for (name, value, hint) in [("title", &mut l.title, "No title"), ("subtitle", &mut l.subtitle, "No subtitle"), ("caption", &mut l.caption, "No caption")] {
-            ui.label(name);
-            ui.add(egui::TextEdit::singleline(value).hint_text(hint));
-            ui.end_row();
-        }
-    });
-}
-
 fn axis(ui: &mut egui::Ui, app: &mut App, channel: Channel) {
     let df = app.df.as_ref();
     let spec = &app.spec;
-    let used = spec.uses(channel);
-    let computed = spec.layers.iter().find_map(|l| if channel == Channel::X { l.geom.computed_x() } else { l.geom.computed_y(&l.params) });
-    let extra: Vec<Channel> = match channel {
-        Channel::X => vec![Channel::Xmin, Channel::Xmax, Channel::Xend],
-        _ => vec![Channel::Ymin, Channel::Ymax, Channel::Yend],
-    }
-    .into_iter()
-    .filter(|&c| spec.uses(c))
-    .collect();
-    let columns: Vec<(Channel, Vec<String>)> =
-        std::iter::once(channel).chain(extra.iter().copied()).map(|c| (c, widgets::plot_columns(df, spec, c))).collect();
+    let is_x = channel == Channel::X;
+    let computed = spec.layers.iter().find_map(|l| if is_x { l.geom.computed_x() } else { l.geom.computed_y(&l.params) });
+    let shared = |c: &Channel| if is_x { c.is_x() } else { c.is_y() };
+    let columns: Vec<(Channel, Vec<String>)> = Channel::ALL
+        .into_iter()
+        .filter(|c| shared(c) && (*c == channel || spec.uses(*c)))
+        .map(|c| (c, widgets::plot_columns(df, spec, c)))
+        .collect();
+    // Limits start out at the data's own range.
+    let (lo, hi) = columns
+        .iter()
+        .filter_map(|(c, _)| df?.numeric(spec.aes.get(*c)?).ok())
+        .flatten()
+        .filter(|v| v.is_finite())
+        .fold(None, |r: Option<(f64, f64)>, &v| Some(r.map_or((v, v), |(lo, hi)| (lo.min(v), hi.max(v)))))
+        .unwrap_or((0.0, 1.0));
+    let speed = ((hi - lo) / 200.0).max(1e-4);
+
     if let Some(c) = computed {
-        ui.weak(format!("Some layers compute this axis ({c})."));
+        note(ui, format!("Worked out from the data ({c})."));
     }
     let default_label = spec.aes.get(channel).map(str::to_owned).or(computed.map(str::to_owned));
-    grid(ui, "axis-cols", |ui| {
-        for (c, cols) in &columns {
-            let enabled = *c != channel || used;
-            column_combo(ui, c.name(), enabled, app.spec.aes.get_mut(*c), cols);
-        }
-        let label = if channel == Channel::X { &mut app.spec.labels.x } else { &mut app.spec.labels.y };
-        label_override(ui, "label", label, default_label.as_deref());
-    });
-
-    section(ui, "Scale");
-    let s = if channel == Channel::X { &mut app.spec.scales.x } else { &mut app.spec.scales.y };
-    grid(ui, "axis-scale", |ui| {
-        ui.label("transform");
-        enum_combo(ui, ("transform", channel), &mut s.transform, &Transform::ALL, |t| t.name().to_owned());
-        ui.end_row();
-        opt_value(ui, "minimum", &mut s.limits.0, 0.0, 0.1);
-        opt_value(ui, "maximum", &mut s.limits.1, 1.0, 0.1);
-        ui.label("breaks");
-        ui.add(egui::Slider::new(&mut s.n_breaks, 2..=15).text("≈"));
-        ui.end_row();
-        opt_value(ui, "expand", &mut s.expand, 0.05, 0.01);
-    });
-    ui.weak("Limits drop data outside them. Expand adds a fraction of the range (units for text columns).");
-
-    if let Coord::Cartesian { xlim, ylim, .. } = &mut app.spec.coord {
-        section(ui, "Zoom");
-        let lim = if channel == Channel::X { xlim } else { ylim };
-        grid(ui, "axis-zoom", |ui| {
-            opt_value(ui, "from", &mut lim.0, 0.0, 0.1);
-            opt_value(ui, "to", &mut lim.1, 1.0, 0.1);
-        });
-        ui.weak("Zooming keeps all data (stats are unchanged); it only clips the view.");
+    for (c, cols) in &columns {
+        let enabled = app.spec.uses(*c);
+        let words = if *c == channel { ("Column", words::channel(*c).1) } else { words::channel(*c) };
+        column_combo(ui, words, enabled, app.spec.aes.get_mut(*c), cols);
     }
+    let label = if is_x { &mut app.spec.labels.x } else { &mut app.spec.labels.y };
+    label_override(ui, ("Title", "The text beside the axis"), label, default_label.as_deref());
+
+    let s = if is_x { &mut app.spec.scales.x } else { &mut app.spec.scales.y };
+    enum_combo(ui, ("Scale", "ggplot2: scale transform"), &mut s.transform, &Transform::ALL, words::transform);
+    row(ui, ("Tick marks", "Roughly how many. ggplot2: breaks"), |ui| ui.add(egui::Slider::new(&mut s.n_breaks, 2..=15)));
+
+    ui.add_space(6.0);
+    section(ui, "Range and zoom", false, |ui| {
+        if let Coord::Cartesian { xlim, ylim, .. } = &mut app.spec.coord {
+            let lim = if is_x { xlim } else { ylim };
+            opt_value(ui, ("Zoom from", "ggplot2: coord_cartesian limits"), &mut lim.0, lo, speed);
+            opt_value(ui, ("Zoom to", "ggplot2: coord_cartesian limits"), &mut lim.1, hi, speed);
+            note(ui, "Zooming only changes the view.");
+            ui.add_space(4.0);
+        }
+        opt_value(ui, ("Minimum", "ggplot2: scale limits"), &mut s.limits.0, lo, speed);
+        opt_value(ui, ("Maximum", "ggplot2: scale limits"), &mut s.limits.1, hi, speed);
+        note(ui, "Rows outside the minimum and maximum are left out, which also changes trend lines and counts.");
+        ui.add_space(4.0);
+        opt_value(ui, ("Padding", "Space at each end, as a share of the range. ggplot2: expand"), &mut s.expand, 0.05, 0.01);
+    });
 }
 
 fn layer(ui: &mut egui::Ui, app: &mut App) {
@@ -124,216 +106,155 @@ fn layer(ui: &mut egui::Ui, app: &mut App) {
         return;
     }
     app.layer = app.layer.min(app.spec.layers.len() - 1);
-    let names: Vec<String> = app.spec.layers.iter().enumerate().map(|(i, l)| format!("{}. {}", i + 1, l.geom.name())).collect();
-    grid(ui, "layer-head", |ui| {
-        if names.len() > 1 {
-            ui.label("layer");
-            egui::ComboBox::from_id_salt("layer-pick").selected_text(&names[app.layer]).width(160.0).show_ui(ui, |ui| {
-                for (i, n) in names.iter().enumerate() {
-                    ui.selectable_value(&mut app.layer, i, n);
-                }
-            });
-            ui.end_row();
-        }
-        let l = &mut app.spec.layers[app.layer];
-        ui.label("geom");
-        ui.menu_button(format!("{} ⏷", l.geom.name()), |ui| {
-            sidebar::geom_menu(ui, |g| {
-                l.geom = g;
-                l.position = g.default_position();
-            });
-        });
-        ui.end_row();
-        ui.label("position");
-        enum_combo(ui, "position", &mut l.position, &Position::ALL, |p| p.name().to_owned());
-        ui.end_row();
-    });
-
+    let single = app.spec.layers.len() == 1;
     let df = app.df.as_ref();
-    let plot_aes = app.spec.aes.clone();
+    let theme = app.spec.theme.clone();
+
     let l = &mut app.spec.layers[app.layer];
+    row(ui, ("Chart type", "ggplot2: geom"), |ui| {
+        let (rect, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Sense::click());
+        let name = words::geom(l.geom).0;
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Chart type: {name}")));
+        let v = ui.style().interact(&r);
+        ui.painter().rect(rect, 6.0, v.weak_bg_fill, v.bg_stroke, egui::StrokeKind::Inside);
+        let picture = egui::Rect::from_center_size(egui::pos2(rect.left() + 18.0, rect.center().y), egui::vec2(18.0, 15.0));
+        geom_picker::icon(ui.painter(), picture, l.geom, style::ACCENT);
+        ui.painter().text(egui::pos2(rect.left() + 34.0, rect.center().y), egui::Align2::LEFT_CENTER, name, egui::FontId::proportional(13.0), v.text_color());
+        ui.painter().text(egui::pos2(rect.right() - 9.0, rect.center().y), egui::Align2::RIGHT_CENTER, "▼", egui::FontId::proportional(8.0), style::TEXT);
+        if let Some(g) = geom_picker::popup(&r, Some(l.geom)) {
+            set_geom(l, g);
+        }
+    });
+    note(ui, words::geom(l.geom).1);
     let geom = l.geom;
 
-    section(ui, "Mappings");
-    grid(ui, "layer-aes", |ui| {
-        for ch in ggsvg_core::Channel::ALL.into_iter().filter(|&c| geom.uses(c)) {
-            let columns = widgets::geom_columns(df, geom, ch);
-            layer_mapping(ui, ("map", ch), ch.name(), l.aes.get_mut(ch), plot_aes.get(ch), &columns);
+    subheading(ui, "Columns");
+    for ch in Channel::ALL.into_iter().filter(|&c| geom.uses(c)) {
+        let columns = widgets::geom_columns(df, geom, ch);
+        // With one layer there is no difference between the layer's columns and the chart's.
+        if single && *l.aes.get(ch) == LayerMapping::Inherit {
+            column_combo(ui, words::channel(ch), true, app.spec.aes.get_mut(ch), &columns);
+        } else {
+            layer_mapping(ui, words::channel(ch), l.aes.get_mut(ch), app.spec.aes.get(ch), &columns);
         }
-    });
-    let missing: Vec<&str> = l.missing(&plot_aes).map(|c| c.name()).collect();
+    }
+    let plot_aes = &app.spec.aes;
+    let missing: Vec<&str> = l.missing(plot_aes).map(|c| words::channel(c).0).collect();
     if !missing.is_empty() {
-        ui.colored_label(ui.visuals().warn_fg_color, format!("Needs a column for {}.", missing.join(", ")));
+        ui.colored_label(style::WARN, format!("Needs a column for {}.", words::list(&missing)));
     }
 
-    section(ui, "Constants");
-    ui.weak("Used where nothing is mapped.");
-    let theme = app.spec.theme.clone();
+    subheading(ui, "Appearance");
     let defaults = ggsvg_core::draw::defaults(geom, &ggsvg_core::Params::default(), &theme);
-    let unmapped = |c: Channel| l.aes.resolve(&plot_aes, c).is_none();
+    // A column takes the place of a fixed value.
+    let fixed = |c: Channel| geom.uses(c) && l.aes.resolve(plot_aes, c).is_none();
     let p = &mut l.params;
-    grid(ui, "layer-constants", |ui| {
-        if geom.uses(Channel::Color) && unmapped(Channel::Color) {
-            ui.label("color");
-            ui.horizontal(|ui| color_button(ui, &mut p.color, defaults.color.as_deref()));
-            ui.end_row();
-        }
-        if geom.uses(Channel::Fill) && unmapped(Channel::Fill) {
-            ui.label("fill");
-            ui.horizontal(|ui| color_button(ui, &mut p.fill, defaults.fill.as_deref()));
-            ui.end_row();
-        }
-        if geom.uses(Channel::Alpha) && unmapped(Channel::Alpha) {
-            ui.label("alpha");
-            ui.horizontal(|ui| opt_slider(ui, &mut p.alpha, defaults.alpha.unwrap_or(1.0), 0.0..=1.0, 2));
-            ui.end_row();
-        }
-        if geom.uses(Channel::Size) && unmapped(Channel::Size) {
-            ui.label("size");
-            ui.horizontal(|ui| opt_slider(ui, &mut p.size, defaults.size, 0.1..=12.0, 1));
-            ui.end_row();
-        }
-        if !matches!(geom, Geom::Point | Geom::Jitter | Geom::Count | Geom::Qq | Geom::Text) {
-            ui.label("line width");
-            ui.horizontal(|ui| opt_slider(ui, &mut p.linewidth, defaults.linewidth, 0.0..=5.0, 2));
-            ui.end_row();
-        }
-        if geom.uses(Channel::Shape) && unmapped(Channel::Shape) {
-            ui.label("shape");
-            let mut s = p.shape.unwrap_or(Shape::Circle);
-            enum_combo(ui, "shape", &mut s, &Shape::ALL, |s| s.name().to_owned());
-            p.shape = Some(s).filter(|s| *s != Shape::Circle);
-            ui.end_row();
-        }
-        if geom.uses(Channel::Linetype) && unmapped(Channel::Linetype) {
-            ui.label("line type");
-            let mut s = p.linetype.unwrap_or(Linetype::Solid);
-            enum_combo(ui, "linetype", &mut s, &Linetype::PALETTE, |s| s.name().to_owned());
-            p.linetype = Some(s).filter(|s| *s != Linetype::Solid);
-            ui.end_row();
-        }
-    });
-
-    let position = l.position;
-    let has_params = matches!(
-        geom,
-        Geom::Histogram | Geom::Freqpoly | Geom::Bin2d | Geom::Density | Geom::Violin | Geom::Smooth | Geom::Boxplot | Geom::Bar | Geom::Col
-            | Geom::Tile | Geom::ErrorBar | Geom::Crossbar | Geom::HLine | Geom::VLine | Geom::ABLine | Geom::Rug
-    ) || matches!(position, Position::Jitter | Position::Nudge | Position::Dodge);
-    if !has_params {
-        return;
+    if fixed(Channel::Color) {
+        row(ui, words::channel(Channel::Color), |ui| color_button(ui, &mut p.color, defaults.color.as_deref()));
     }
-    section(ui, "Settings");
-    grid(ui, "layer-params", |ui| {
-        match geom {
-            Geom::Histogram | Geom::Freqpoly | Geom::Bin2d => {
-                ui.label("bins");
-                ui.add(egui::Slider::new(&mut p.bins, 2..=100));
-                ui.end_row();
-                opt_value(ui, "bin width", &mut p.binwidth, 1.0, 0.1);
-                if geom != Geom::Bin2d {
-                    ui.label("height");
-                    enum_combo(ui, "bin-y", &mut p.bin_y, &[BinY::Count, BinY::Density], |b| {
-                        if b == BinY::Count { "count" } else { "density" }.to_owned()
-                    });
-                    ui.end_row();
-                }
-            }
-            Geom::Density | Geom::Violin => {
-                ui.label("bandwidth ×");
-                ui.add(egui::Slider::new(&mut p.adjust, 0.1..=5.0).logarithmic(true));
-                ui.end_row();
-                if geom == Geom::Violin {
-                    ui.label("trim tails");
-                    ui.checkbox(&mut p.trim, "");
-                    ui.end_row();
-                }
-            }
-            Geom::Smooth => {
-                ui.label("method");
-                let mut m = p.method;
-                egui::ComboBox::from_id_salt("smooth-method")
-                    .selected_text(match m {
-                        None => "auto",
-                        Some(SmoothMethod::Lm) => "linear (lm)",
-                        Some(SmoothMethod::Loess) => "loess",
-                    })
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut m, None, "auto").on_hover_text("loess under 1000 points, otherwise linear");
-                        ui.selectable_value(&mut m, Some(SmoothMethod::Lm), "linear (lm)");
-                        ui.selectable_value(&mut m, Some(SmoothMethod::Loess), "loess");
-                    });
-                p.method = m;
-                ui.end_row();
-                if p.method != Some(SmoothMethod::Lm) {
-                    ui.label("span");
-                    ui.add(egui::Slider::new(&mut p.span, 0.1..=2.0));
-                    ui.end_row();
-                }
-                ui.label("confidence band");
-                ui.checkbox(&mut p.se, "");
-                ui.end_row();
-                if p.se {
-                    ui.label("level");
-                    ui.add(egui::Slider::new(&mut p.level, 0.5..=0.999).fixed_decimals(3));
-                    ui.end_row();
-                }
-            }
-            Geom::Boxplot => {
-                ui.label("whisker × IQR");
-                ui.add(egui::Slider::new(&mut p.coef, 0.0..=5.0));
-                ui.end_row();
-                ui.label("outliers");
-                ui.checkbox(&mut p.outliers, "");
-                ui.end_row();
-            }
-            Geom::HLine => {
-                ui.label("y intercept");
-                ui.add(egui::DragValue::new(&mut p.yintercept).speed(0.1));
-                ui.end_row();
-            }
-            Geom::VLine => {
-                ui.label("x intercept");
-                ui.add(egui::DragValue::new(&mut p.xintercept).speed(0.1));
-                ui.end_row();
-            }
-            Geom::ABLine => {
-                ui.label("intercept");
-                ui.add(egui::DragValue::new(&mut p.intercept).speed(0.1));
-                ui.end_row();
-                ui.label("slope");
-                ui.add(egui::DragValue::new(&mut p.slope).speed(0.01));
-                ui.end_row();
-            }
-            Geom::Rug => {
-                ui.label("length");
-                ui.add(egui::Slider::new(&mut p.rug_length, 0.01..=0.2));
-                ui.end_row();
-            }
-            _ => {}
+    if fixed(Channel::Fill) {
+        row(ui, words::channel(Channel::Fill), |ui| color_button(ui, &mut p.fill, defaults.fill.as_deref()));
+    }
+    if fixed(Channel::Alpha) {
+        opt_slider(ui, words::channel(Channel::Alpha), &mut p.alpha, defaults.alpha.unwrap_or(1.0), 0.0..=1.0, 2);
+    }
+    if fixed(Channel::Size) {
+        opt_slider(ui, words::channel(Channel::Size), &mut p.size, defaults.size, 0.1..=12.0, 1);
+    }
+    if !matches!(geom, Geom::Point | Geom::Jitter | Geom::Count | Geom::Qq | Geom::Text) {
+        opt_slider(ui, ("Line width", "ggplot2: linewidth"), &mut p.linewidth, defaults.linewidth, 0.0..=5.0, 2);
+    }
+    if fixed(Channel::Shape) {
+        let mut s = p.shape.unwrap_or(Shape::Circle);
+        enum_combo(ui, words::channel(Channel::Shape), &mut s, &Shape::ALL, words::shape);
+        p.shape = Some(s).filter(|s| *s != Shape::Circle);
+    }
+    if fixed(Channel::Linetype) {
+        let mut s = p.linetype.unwrap_or(Linetype::Solid);
+        enum_combo(ui, words::channel(Channel::Linetype), &mut s, &Linetype::PALETTE, words::linetype);
+        p.linetype = Some(s).filter(|s| *s != Linetype::Solid);
+    }
+
+    subheading(ui, "Settings");
+    settings(ui, l);
+    note(ui, "Where marks share a spot");
+    chips(ui, &mut l.position, &Position::ALL, words::position);
+    let p = &mut l.params;
+    match l.position {
+        Position::Jitter => {
+            opt_value(ui, ("Spread x", "ggplot2: jitter width"), &mut p.jitter_width, 0.4, 0.01);
+            opt_value(ui, ("Spread y", "ggplot2: jitter height"), &mut p.jitter_height, 0.0, 0.01);
         }
-        if matches!(geom, Geom::Bar | Geom::Col | Geom::Boxplot | Geom::Violin | Geom::Tile | Geom::ErrorBar | Geom::Crossbar) {
-            ui.label("width");
-            ui.horizontal(|ui| opt_slider(ui, &mut p.width, if geom == Geom::ErrorBar { 0.5 } else { 0.9 }, 0.05..=1.0, 2));
-            ui.end_row();
+        Position::Nudge => {
+            drag_row(ui, ("Shift x", "ggplot2: nudge_x"), &mut p.nudge_x, 0.05);
+            drag_row(ui, ("Shift y", "ggplot2: nudge_y"), &mut p.nudge_y, 0.05);
         }
-        match position {
-            Position::Jitter => {
-                opt_value(ui, "jitter width", &mut p.jitter_width, 0.4, 0.01);
-                opt_value(ui, "jitter height", &mut p.jitter_height, 0.0, 0.01);
+        Position::Dodge => opt_value(ui, ("Spacing", "ggplot2: dodge width"), &mut p.dodge_width, 0.9, 0.01),
+        _ => {}
+    }
+}
+
+/// Changes a layer's chart type, with the arrangement that suits it.
+pub fn set_geom(layer: &mut Layer, geom: Geom) {
+    layer.geom = geom;
+    layer.position = geom.default_position();
+}
+
+/// Options that only some chart types have.
+fn settings(ui: &mut egui::Ui, l: &mut Layer) {
+    let geom = l.geom;
+    let p = &mut l.params;
+    match geom {
+        Geom::Histogram | Geom::Freqpoly | Geom::Bin2d => {
+            row(ui, ("Bins", "How many ranges to split the data into. ggplot2: bins"), |ui| {
+                ui.add_enabled(p.binwidth.is_none(), egui::Slider::new(&mut p.bins, 2..=100))
+                    .on_disabled_hover_text("Set by the bin width")
+            });
+            opt_value(ui, ("Bin width", "Sets the bins by width instead of number. ggplot2: binwidth"), &mut p.binwidth, 1.0, 0.1);
+            if geom != Geom::Bin2d {
+                row(ui, ("Height shows", "ggplot2: after_stat(count) or after_stat(density)"), |ui| {
+                    chips(ui, &mut p.bin_y, &[BinY::Count, BinY::Density], |b| (if b == BinY::Count { "Count" } else { "Density" }, ""))
+                });
             }
-            Position::Nudge => {
-                ui.label("nudge x");
-                ui.add(egui::DragValue::new(&mut p.nudge_x).speed(0.05));
-                ui.end_row();
-                ui.label("nudge y");
-                ui.add(egui::DragValue::new(&mut p.nudge_y).speed(0.05));
-                ui.end_row();
-            }
-            Position::Dodge => opt_value(ui, "dodge width", &mut p.dodge_width, 0.9, 0.01),
-            _ => {}
         }
-    });
+        Geom::Density | Geom::Violin => {
+            row(ui, ("Smoothing", "Higher is smoother. ggplot2: adjust"), |ui| {
+                ui.add(egui::Slider::new(&mut p.adjust, 0.1..=5.0).logarithmic(true).max_decimals(2))
+            });
+            if geom == Geom::Violin {
+                check_row(ui, ("Trim ends", "Stop at the smallest and largest values. ggplot2: trim"), &mut p.trim);
+            }
+        }
+        Geom::Smooth => {
+            chips(ui, &mut p.method, &[None, Some(SmoothMethod::Lm), Some(SmoothMethod::Loess)], words::smooth_method);
+            if p.method != Some(SmoothMethod::Lm) {
+                row(ui, ("Smoothing", "Higher is smoother. ggplot2: span"), |ui| ui.add(egui::Slider::new(&mut p.span, 0.1..=2.0).max_decimals(2)));
+            }
+            check_row(ui, ("Confidence", "Show the confidence band. ggplot2: se"), &mut p.se);
+            if p.se {
+                row(ui, ("Level", "ggplot2: level"), |ui| ui.add(egui::Slider::new(&mut p.level, 0.5..=0.999).fixed_decimals(3)));
+            }
+        }
+        Geom::Boxplot => {
+            row(ui, ("Whiskers", "Longest whisker, in box heights (IQR). ggplot2: coef"), |ui| {
+                ui.add(egui::Slider::new(&mut p.coef, 0.0..=5.0).max_decimals(2))
+            });
+            check_row(ui, ("Outliers", "Show points beyond the whiskers"), &mut p.outliers);
+        }
+        Geom::HLine => drag_row(ui, ("At y", "ggplot2: yintercept"), &mut p.yintercept, 0.1),
+        Geom::VLine => drag_row(ui, ("At x", "ggplot2: xintercept"), &mut p.xintercept, 0.1),
+        Geom::ABLine => {
+            drag_row(ui, ("Start (y at 0)", "ggplot2: intercept"), &mut p.intercept, 0.1);
+            drag_row(ui, ("Slope", "ggplot2: slope"), &mut p.slope, 0.01);
+        }
+        Geom::Rug => {
+            row(ui, ("Tick length", "ggplot2: length"), |ui| ui.add(egui::Slider::new(&mut p.rug_length, 0.01..=0.2).max_decimals(2)));
+        }
+        _ => {}
+    }
+    if matches!(geom, Geom::Bar | Geom::Col | Geom::Boxplot | Geom::Violin | Geom::Tile | Geom::ErrorBar | Geom::Crossbar) {
+        opt_slider(ui, ("Width", "ggplot2: width"), &mut p.width, if geom == Geom::ErrorBar { 0.5 } else { 0.9 }, 0.05..=1.0, 2);
+    }
 }
 
 const LEGEND_CHANNELS: [Channel; 6] = [Channel::Color, Channel::Fill, Channel::Size, Channel::Alpha, Channel::Shape, Channel::Linetype];
@@ -345,69 +266,62 @@ fn legend(ui: &mut egui::Ui, app: &mut App) {
         .filter_map(|c| spec.layers.iter().find_map(|l| l.column(&spec.aes, c)).map(|col| (c, col.to_owned())))
         .collect();
     if mapped.is_empty() {
-        ui.label("Nothing is mapped to color, fill, size, alpha, shape or line type, so there is no legend.");
+        ui.weak("There is no legend yet. Drag a column onto the chart and drop it on color, fill, size or shape to get one.");
         return;
     }
-    ui.weak("Aesthetics mapped to the same column share a legend when their titles match.");
+    let several = mapped.len() > 1;
+    let theme = app.spec.theme.clone();
     for (ch, column) in mapped {
         let numeric = app.df.as_ref().and_then(|df| df.column(&column).ok()).is_some_and(|c| c.is_numeric());
-        section(ui, &format!("{} — {column}", ch.name()));
-        grid(ui, &format!("legend-{}", ch.name()), |ui| {
+        subheading(ui, &format!("{}: {column}", words::channel(ch).0));
+        ui.push_id(ch.name(), |ui| {
             if let Some(title) = app.spec.labels.legend_mut(ch) {
-                label_override(ui, "title", title, Some(&column));
+                label_override(ui, ("Title", ""), title, Some(&column));
             }
             match ch {
                 Channel::Color | Channel::Fill => {
                     let pal = if ch == Channel::Color { &mut app.spec.scales.color } else { &mut app.spec.scales.fill };
-                    ui.label("palette");
-                    egui::ComboBox::from_id_salt(("palette", ch)).selected_text(pal.name()).width(160.0).show_ui(ui, |ui| {
-                        for p in ggsvg_core::palette::choices(!numeric) {
-                            let name = p.name();
-                            if ui.selectable_label(*pal == p, name).clicked() {
-                                *pal = p;
-                            }
-                        }
-                    });
-                    ui.end_row();
+                    widgets::palette_combo(ui, ch, pal, &theme, numeric);
                     match pal {
                         Palette::Gradient { low, high } => {
-                            for (name, c) in [("low", low), ("high", high)] {
-                                ui.label(name);
-                                let mut v = Some(c.clone());
-                                ui.horizontal(|ui| color_button(ui, &mut v, None));
-                                *c = v.unwrap_or_else(|| c.clone());
-                                ui.end_row();
-                            }
+                            gradient_color(ui, "Low", low);
+                            gradient_color(ui, "High", high);
                         }
                         Palette::Gradient2 { low, mid, high, midpoint } => {
-                            for (name, c) in [("low", low), ("mid", mid), ("high", high)] {
-                                ui.label(name);
-                                let mut v = Some(c.clone());
-                                ui.horizontal(|ui| color_button(ui, &mut v, None));
-                                *c = v.unwrap_or_else(|| c.clone());
-                                ui.end_row();
-                            }
-                            ui.label("midpoint");
-                            ui.add(egui::DragValue::new(midpoint).speed(0.1));
-                            ui.end_row();
+                            gradient_color(ui, "Low", low);
+                            gradient_color(ui, "Middle", mid);
+                            gradient_color(ui, "High", high);
+                            drag_row(ui, ("Middle at", "The value given the middle color. ggplot2: midpoint"), midpoint, 0.1);
                         }
                         _ => {}
                     }
                 }
-                Channel::Size => range(ui, "sizes", &mut app.spec.scales.size_range, 0.1..=20.0),
-                Channel::Alpha => range(ui, "alphas", &mut app.spec.scales.alpha_range, 0.0..=1.0),
+                Channel::Size => range(ui, ("Sizes", "Smallest and largest. ggplot2: range"), &mut app.spec.scales.size_range, 0.1..=20.0),
+                Channel::Alpha => range(ui, ("Opacity", "Lowest and highest. ggplot2: range"), &mut app.spec.scales.alpha_range, 0.0..=1.0),
                 _ => {}
             }
         });
     }
+    ui.add_space(6.0);
+    if several {
+        note(ui, "Legends for the same column are combined when their titles match.");
+    }
+    note(ui, "Position");
+    chips(ui, &mut app.spec.theme.legend, &ggsvg_core::LegendPosition::ALL, words::legend_position);
 }
 
-fn range(ui: &mut egui::Ui, label: &str, r: &mut (f64, f64), bounds: std::ops::RangeInclusive<f64>) {
-    ui.label(label);
-    ui.horizontal(|ui| {
-        ui.add(egui::DragValue::new(&mut r.0).range(bounds.clone()).speed(0.05));
-        ui.label("to");
-        ui.add(egui::DragValue::new(&mut r.1).range(bounds).speed(0.05));
+fn gradient_color(ui: &mut egui::Ui, name: &'static str, color: &mut String) {
+    let mut v = None;
+    row(ui, (name, ""), |ui| color_button(ui, &mut v, Some(color)));
+    if let Some(v) = v {
+        *color = v;
+    }
+}
+
+fn range(ui: &mut egui::Ui, words: words::Words, r: &mut (f64, f64), bounds: std::ops::RangeInclusive<f64>) {
+    row(ui, words, |ui| {
+        ui.add(egui::DragValue::new(&mut r.0).range(bounds.clone()).speed(0.05).max_decimals(2));
+        ui.weak("to");
+        ui.add(egui::DragValue::new(&mut r.1).range(bounds).speed(0.05).max_decimals(2));
     });
-    ui.end_row();
 }

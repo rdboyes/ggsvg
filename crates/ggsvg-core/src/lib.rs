@@ -1,6 +1,7 @@
 //! ggsvg-core: turn a [`PlotSpec`] plus a [`DataFrame`] into a self-contained SVG string.
 
 pub mod build;
+pub mod code;
 pub mod color;
 pub mod coord;
 pub mod data;

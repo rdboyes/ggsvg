@@ -1,0 +1,37 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+import pandas as pd
+from plotnine import *
+
+# Change the path if you share this script
+data = pd.read_csv("data.csv", dtype={"region": "str"}, skipinitialspace=True)
+
+chart = (
+    ggplot(data, aes(x="region", y="sales", fill="region"))
+    + geom_col(position="fill")
+    + scale_fill_brewer(type="qual", palette="Set2")
+    + coord_flip(ylim=(None, 0.5))
+    + labs(x="region", y="sales")
+    + theme_minimal(base_size=13)
+    + theme(
+        plot_background=element_rect(fill="#ffffff", color="none"),
+        panel_background=element_rect(fill="#ffffff", color="none"),
+        panel_grid_major=element_line(color="#cbcbcb", size=1),
+        panel_grid_major_x=element_blank(),
+        panel_grid_minor=element_blank(),
+        axis_line=element_line(color="#333333", size=1.8),
+        axis_line_y=element_blank(),
+        axis_title=element_text(size=13.65, color="#222222"),
+        axis_text=element_text(size=13, color="#222222"),
+        legend_title=element_text(size=13, color="#222222", weight="normal"),
+        legend_text=element_text(size=11.7, color="#222222"),
+        legend_position="top",
+        legend_justification_top="left",
+        figure_size=(8.89, 6.11)
+    )
+)
+
+chart.show()
+# chart.save("chart.png", dpi=300)

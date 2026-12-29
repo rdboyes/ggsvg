@@ -1,0 +1,73 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+using CSV, DataFrames
+using TidierPlots # version 1.1 or later
+using CairoMakie: Attributes
+
+# Change the path if you share this script
+data = CSV.read("data.csv", DataFrame, stripwhitespace=true)
+
+chart = ggplot(
+    data,
+    aes(
+        x="body_mass_g",
+        y="bill_depth_mm",
+        color="bill_length_mm",
+        size="body_mass_g"
+    )
+) +
+    geom_point() +
+    scale_x_log10(limits=(1000, nothing), n_breaks=5) +
+    scale_color_gradient2(low="#0000ff", mid="#ffffff", high="#ff0000", midpoint=45) +
+    scale_size(range=(5.41, 25.74), area=true) +
+    labs(x="body_mass_g", y="bill_depth_mm") +
+    theme(legend_position="top") +
+    Attributes(
+        size=(640, 440),
+        backgroundcolor="#fff1e5",
+        Axis=(;
+            backgroundcolor="#fff1e5",
+            xgridvisible=false,
+            ygridcolor="#e3d3c4",
+            bottomspinecolor="#66605c",
+            rightspinevisible=false,
+            topspinevisible=false,
+            leftspinevisible=false,
+            spinewidth=1,
+            xtickcolor="#66605c",
+            xticksize=4,
+            ytickcolor="#66605c",
+            yticksize=4,
+            yaxisposition=:right,
+            xticklabelsize=12,
+            xticklabelcolor="#66605c",
+            xlabelsize=12.6,
+            xlabelcolor="#33302e",
+            yticklabelsize=12,
+            yticklabelcolor="#66605c",
+            ylabelsize=12.6,
+            ylabelcolor="#33302e"
+        ),
+        Legend=(;
+            framevisible=false,
+            backgroundcolor=:transparent,
+            titlefont=:regular,
+            titlesize=12,
+            titlecolor="#33302e",
+            labelsize=10.8,
+            labelcolor="#66605c"
+        ),
+        Colorbar=(;
+            labelsize=12,
+            labelcolor="#33302e",
+            ticklabelsize=10.8,
+            ticklabelcolor="#66605c",
+            spinewidth=0,
+            ticksvisible=false
+        )
+    )
+
+display(chart)
+# ggsave("chart.png", chart, width=640, height=440, scale=4)

@@ -1,0 +1,43 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+library(ggplot2)
+
+# Change the path if you share this script
+data <- readr::read_csv(
+  "data.csv",
+  na = "",
+  col_types = readr::cols(`a "b" \\c` = "d", `$größe` = "c", `if` = "c", ok = "d")
+)
+names(data)[4] <- "column 4"
+data$`if`[is.na(data$`if`)] <- "NA"
+# keep the order of the chart, which sorts capital letters first
+data$`$größe` <- factor(data$`$größe`, levels = sort(unique(data$`$größe`), method = "radix"))
+data$`if` <- factor(data$`if`, levels = sort(unique(data$`if`), method = "radix"))
+
+chart <- ggplot(data, aes(x = `a "b" \\c`, y = ok, color = `$größe`, shape = `if`)) +
+  geom_point(size = 1.5) +
+  scale_color_manual(values = c("#2f6fb0", "#e0703a")) +
+  facet_wrap(vars(`column 4`), ncol = 2) +
+  labs(title = "$5 \\ \"six\"", x = "a \"b\" \\c", y = "ok") +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.background = element_rect(fill = "#ffffff", color = NA),
+    panel.background = element_rect(fill = "#ffffff", color = NA),
+    panel.grid.major = element_line(color = "#e6e6e3", linewidth = 0.47),
+    panel.grid.minor = element_blank(),
+    axis.line = element_line(color = "#8a8a85", linewidth = 0.47),
+    axis.ticks = element_line(color = "#8a8a85", linewidth = 0.47),
+    axis.ticks.length = unit(4, "pt"),
+    axis.title = element_text(size = 12.6, color = "#1f1f1c"),
+    axis.text = element_text(size = 12, color = "#5f5f5a"),
+    plot.title = element_text(size = 16.2, color = "#1f1f1c", face = "bold"),
+    strip.text = element_text(size = 10.8, color = "#1f1f1c"),
+    strip.background = element_rect(fill = "#d9d9d6", color = NA),
+    legend.title = element_text(size = 12, color = "#1f1f1c", face = "plain"),
+    legend.text = element_text(size = 10.8, color = "#5f5f5a")
+  )
+
+chart
+# ggsave("chart.png", chart, width = 8.89, height = 6.11, dpi = 300)

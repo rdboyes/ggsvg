@@ -1,0 +1,76 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+using CSV, DataFrames
+using TidierPlots # version 1.1 or later
+using CairoMakie: Attributes
+
+# Change the path if you share this script
+data = CSV.read(
+    "data.csv",
+    DataFrame,
+    types=Dict("species" => String),
+    stripwhitespace=true
+)
+
+chart = ggplot(data, aes(x="bill_length_mm", y="bill_depth_mm")) +
+    geom_point(aes(color="species"), size=7.45) +
+    geom_smooth(
+        method="lm",
+        se=true,
+        color="#222222",
+        fill="#999999",
+        alpha=0.4,
+        linewidth=2.85
+    ) +
+    scale_color_manual(values=["#2f6fb0", "#e0703a", "#3a9a5b"]) +
+    labs(
+        title="Bills",
+        x="bill_length_mm",
+        y="bill_depth_mm",
+        caption="Source: Palmer"
+    ) +
+    Attributes(
+        size=(640, 440),
+        backgroundcolor="#ffffff",
+        Axis=(;
+            backgroundcolor="#ffffff",
+            xgridcolor="#e6e6e3",
+            ygridcolor="#e6e6e3",
+            bottomspinecolor="#8a8a85",
+            leftspinecolor="#8a8a85",
+            topspinevisible=false,
+            rightspinevisible=false,
+            spinewidth=1,
+            xtickcolor="#8a8a85",
+            xticksize=4,
+            ytickcolor="#8a8a85",
+            yticksize=4,
+            xticklabelsize=12,
+            xticklabelcolor="#5f5f5a",
+            xlabelsize=12.6,
+            xlabelcolor="#1f1f1c",
+            yticklabelsize=12,
+            yticklabelcolor="#5f5f5a",
+            ylabelsize=12.6,
+            ylabelcolor="#1f1f1c",
+            titlealign=:left,
+            titlesize=16.2,
+            titlecolor="#1f1f1c",
+            titlefont=:bold,
+            subtitlecolor="#5f5f5a"
+        ),
+        Legend=(;
+            framevisible=false,
+            backgroundcolor=:transparent,
+            titlefont=:regular,
+            titlesize=12,
+            titlecolor="#1f1f1c",
+            labelsize=10.8,
+            labelcolor="#5f5f5a"
+        )
+    )
+
+display(chart)
+# ggsave("chart.png", chart, width=640, height=440, scale=4)

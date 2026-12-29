@@ -1,0 +1,48 @@
+---
+source: crates/ggsvg-core/tests/code.rs
+expression: "code(spec, df, l)"
+---
+import pandas as pd
+from plotnine import *
+
+# Change the path if you share this script
+data = pd.read_csv(
+    "data.csv",
+    dtype={"$größe": "str", "if": "str"},
+    skipinitialspace=True,
+    keep_default_na=False,
+    na_values=[""]
+)
+data = data.rename(columns={data.columns[3]: "column 4"})
+data["if"] = data["if"].fillna("NA")
+
+chart = (
+    ggplot(data, aes(x="a \"b\" \\c", y="ok", color="$größe", shape="if"))
+    + geom_point(size=1.94)
+    + scale_color_manual(values=["#2f6fb0", "#e0703a"])
+    + scale_shape_manual(values=["o", "^"])
+    + facet_wrap("column 4", ncol=2)
+    + labs(title="$5 \\ \"six\"", x="a \"b\" \\c", y="ok")
+    + theme_minimal(base_size=12)
+    + theme(
+        plot_background=element_rect(fill="#ffffff", color="none"),
+        panel_background=element_rect(fill="#ffffff", color="none"),
+        panel_grid_major=element_line(color="#e6e6e3", size=1),
+        panel_grid_minor=element_blank(),
+        axis_line=element_line(color="#8a8a85", size=1),
+        axis_ticks=element_line(color="#8a8a85", size=1),
+        axis_ticks_minor=element_blank(),
+        axis_ticks_length=4,
+        axis_title=element_text(size=12.6, color="#1f1f1c"),
+        axis_text=element_text(size=12, color="#5f5f5a"),
+        plot_title=element_text(size=16.2, color="#1f1f1c", weight="bold", ha="left"),
+        strip_text=element_text(size=10.8, color="#1f1f1c"),
+        strip_background=element_rect(fill="#d9d9d6", color="none"),
+        legend_title=element_text(size=12, color="#1f1f1c", weight="normal"),
+        legend_text=element_text(size=10.8, color="#5f5f5a"),
+        figure_size=(8.89, 6.11)
+    )
+)
+
+chart.show()
+# chart.save("chart.png", dpi=300)
